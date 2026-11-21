@@ -8,43 +8,42 @@ import pygame_gui
 import ujson
 
 from scripts.cat.cats import Cat, BACKSTORIES
+from scripts.cat.constants import (
+    TEMPORARY_CONDITIONS,
+    CONDITION_GROUPS,
+    PERMANENT_CONDITIONS,
+)
 from scripts.cat.factories.create_example_cat import create_option_preview_cat
 from scripts.game_structure.game.settings import game_setting_get
 from scripts.cat.pelts import Pelt
 from scripts.cat.personality import Personality
-from scripts.cat.skills import SkillPath
-from scripts.cat_relations.enums import rel_type_tiers
-from scripts.events_module.short.condition_events import Condition_Events
-
-from scripts.events_module.short.scar_events import Scar_Events
-from scripts.events_module.short.short_event import ShortEvent
-from scripts.game_structure import image_cache, constants
-from scripts.game_structure import game
 from scripts.cat.pronouns import get_default_pronouns
+from scripts.cat.skills import SkillPath
+from scripts.cat.sprites.display_sprites import generate_sprite
+from scripts.cat_relations.enums import rel_type_tiers
+from scripts.events_module.text_adjust import process_text
+from scripts.game_structure import game
+from scripts.game_structure import image_cache, constants
 from scripts.game_structure.screen_settings import MANAGER
+from scripts.screens.Screens import Screens
+from scripts.screens.enums import GameScreen
+from scripts.ui.elements.checkbox import UICheckbox
 from scripts.ui.elements.collapsible_container import UICollapsibleContainer
 from scripts.ui.elements.dropdown import UIDropDown
 from scripts.ui.elements.modified_image import UIModifiedImage
-from scripts.ui.elements.checkbox import UICheckbox
-from scripts.ui.elements.scrolling_button_list import UIScrollingButtonList
-from scripts.ui.elements.scrolling_dropdown import UIScrollingDropDown
 from scripts.ui.elements.modified_scrolling_container import (
     UIModifiedScrollingContainer,
 )
-from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
+from scripts.ui.elements.scrolling_button_list import UIScrollingButtonList
+from scripts.ui.elements.scrolling_dropdown import UIScrollingDropDown
 from scripts.ui.elements.surface_image_button import UISurfaceImageButton
-from scripts.ui.windows.editor_save_check import EditorSaveCheck
-from scripts.ui.windows.editor_missing_info import EditorMissingInfoWindow
-from scripts.screens.RelationshipScreen import RelationshipScreen
-from scripts.screens.Screens import Screens
-from scripts.screens.enums import GameScreen
 from scripts.ui.generate_box import get_box, BoxStyles
 from scripts.ui.generate_button import get_button_dict, ButtonStyles
 from scripts.ui.icon import Icon
-from scripts.ui.theme import get_text_box_theme
-from scripts.cat.sprites.display_sprites import generate_sprite
-from scripts.events_module.text_adjust import process_text
 from scripts.ui.scale import ui_scale, ui_scale_dimensions
+from scripts.ui.theme import get_text_box_theme
+from scripts.ui.windows.editor_missing_info import EditorMissingInfoWindow
+from scripts.ui.windows.editor_save_check import EditorSaveCheck
 
 
 class EventEditScreen(Screens):
@@ -150,23 +149,18 @@ class EventEditScreen(Screens):
     new_cat_genders: list = TAGS["new_cat"]["genders"]
     """List of all gender tags available to new cats"""
 
-    all_injury_pools: dict = constants.INJURY_GROUPS
+    all_injury_pools: dict = CONDITION_GROUPS
     """Dict of all injury pools. Key is pool name, value is the injuries within the pool."""
-    all_possible_injuries: list = constants.EVENT_ALLOWED_CONDITIONS
+    all_possible_injuries: list = list(TEMPORARY_CONDITIONS.keys()) + list(
+        PERMANENT_CONDITIONS.keys()
+    )
     """List of all possible injuries/conditions."""
     fatal_conditions: list = []
     """We need this for death history validity checking. This is a list of all conditions that can kill."""
     for condition in all_possible_injuries:
-        if Condition_Events.INJURIES.get(condition):
-            for age in Condition_Events.INJURIES[condition]["mortality"]:
-                if Condition_Events.INJURIES[condition]["mortality"][age]:
-                    fatal_conditions.append(condition)
-                    break
-                else:
-                    break
-        elif Condition_Events.ILLNESSES.get(condition):
-            for age in Condition_Events.ILLNESSES[condition]["mortality"]:
-                if Condition_Events.ILLNESSES[condition]["mortality"][age]:
+        if TEMPORARY_CONDITIONS.get(condition):
+            for age in TEMPORARY_CONDITIONS[condition]["mortality"]:
+                if TEMPORARY_CONDITIONS[condition]["mortality"][age]:
                     fatal_conditions.append(condition)
                     break
                 else:
@@ -1201,9 +1195,9 @@ class EventEditScreen(Screens):
             manager=MANAGER,
         )
         self.event_text_element["preview_button"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((-30, 30), (36, 36))),
+            ui_scale(pygame.Rect((-30, 30), (37, 37))),
             Icon.MAGNIFY,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             container=self.event_text_container,
             object_id="@buttonstyles_icon_tab_right",
@@ -1242,9 +1236,9 @@ class EventEditScreen(Screens):
             manager=MANAGER,
         )
         self.add_button = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 580), (36, 36))),
+            ui_scale(pygame.Rect((27, 580), (37, 37))),
             Icon.NOTEPAD,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
@@ -1269,18 +1263,18 @@ class EventEditScreen(Screens):
         self.kill_tabs()
 
         self.type_tab_buttons["death"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 136), (36, 36))),
+            ui_scale(pygame.Rect((27, 136), (37, 37))),
             Icon.STARCLAN,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
             tool_tip_text="buttons.edit_deaths",
         )
         self.type_tab_buttons["injury"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 10), (36, 36))),
+            ui_scale(pygame.Rect((27, 10), (37, 37))),
             Icon.SCRATCHES,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
@@ -1288,9 +1282,9 @@ class EventEditScreen(Screens):
             anchors={"top_target": self.type_tab_buttons["death"]},
         )
         self.type_tab_buttons["misc"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 10), (36, 36))),
+            ui_scale(pygame.Rect((27, 10), (37, 37))),
             Icon.CLAN_UNKNOWN,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
@@ -1298,9 +1292,9 @@ class EventEditScreen(Screens):
             anchors={"top_target": self.type_tab_buttons["injury"]},
         )
         self.type_tab_buttons["new_cat"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 10), (36, 36))),
+            ui_scale(pygame.Rect((27, 10), (37, 37))),
             Icon.CAT_HEAD,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
@@ -1313,17 +1307,17 @@ class EventEditScreen(Screens):
         self.kill_tabs()
 
         self.biome_tab_buttons["back"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 90), (36, 36))),
+            ui_scale(pygame.Rect((27, 90), (37, 37))),
             Icon.ARROW_LEFT,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
         )
         self.biome_tab_buttons["general"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 10), (36, 36))),
+            ui_scale(pygame.Rect((27, 10), (37, 37))),
             Icon.PAW,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
@@ -1331,9 +1325,9 @@ class EventEditScreen(Screens):
             anchors={"top_target": self.biome_tab_buttons["back"]},
         )
         self.biome_tab_buttons["forest"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 10), (36, 36))),
+            ui_scale(pygame.Rect((27, 10), (37, 37))),
             Icon.LEAFFALL,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
@@ -1341,9 +1335,9 @@ class EventEditScreen(Screens):
             anchors={"top_target": self.biome_tab_buttons["general"]},
         )
         self.biome_tab_buttons["mountainous"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 10), (36, 36))),
+            ui_scale(pygame.Rect((27, 10), (37, 37))),
             Icon.LEAFBARE,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
@@ -1351,9 +1345,9 @@ class EventEditScreen(Screens):
             anchors={"top_target": self.biome_tab_buttons["forest"]},
         )
         self.biome_tab_buttons["plains"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 10), (36, 36))),
+            ui_scale(pygame.Rect((27, 10), (37, 37))),
             Icon.NEWLEAF,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
@@ -1361,9 +1355,9 @@ class EventEditScreen(Screens):
             anchors={"top_target": self.biome_tab_buttons["mountainous"]},
         )
         self.biome_tab_buttons["beach"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 10), (36, 36))),
+            ui_scale(pygame.Rect((27, 10), (37, 37))),
             Icon.DARKFOREST,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
@@ -1372,9 +1366,9 @@ class EventEditScreen(Screens):
         )
 
         self.biome_tab_buttons["desert"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 10), (36, 36))),
+            ui_scale(pygame.Rect((27, 10), (37, 37))),
             Icon.GREENLEAF,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
@@ -1383,9 +1377,9 @@ class EventEditScreen(Screens):
         )
 
         self.biome_tab_buttons["wetlands"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((27, 10), (36, 36))),
+            ui_scale(pygame.Rect((27, 10), (37, 37))),
             Icon.HERB,
-            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_RIGHT, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_right",
             starting_height=1,
@@ -1709,11 +1703,10 @@ class EventEditScreen(Screens):
         self.editor_container.scrollable_container.resize_top = False
 
         if not self.current_editor_tab:
-            self.editor_element["intro_text"] = UITextBoxTweaked(
+            self.editor_element["intro_text"] = pygame_gui.elements.UITextBox(
                 "screens.event_edit.intro_text",
                 ui_scale(pygame.Rect((0, 0), (450, -1))),
                 object_id=get_text_box_theme("#text_box_26_horizleft_pad_10_14"),
-                line_spacing=1,
                 manager=MANAGER,
                 container=self.editor_container,
             )
@@ -1724,7 +1717,7 @@ class EventEditScreen(Screens):
         # EVENT TEXT
         # this one is special in that it has a separate container
         if not self.event_text_element.get("preview_text"):
-            self.event_text_element["preview_text"] = UITextBoxTweaked(
+            self.event_text_element["preview_text"] = pygame_gui.elements.UITextBox(
                 "",
                 ui_scale(pygame.Rect((48, 30), (435, 100))),
                 object_id="#text_box_26_horizleft_pad_10_14",
@@ -1759,9 +1752,9 @@ class EventEditScreen(Screens):
             prev_element = None
             for name, icon in self.section_tabs.items():
                 self.editor_element[name] = UISurfaceImageButton(
-                    ui_scale(pygame.Rect((10, -6), (36, 36))),
+                    ui_scale(pygame.Rect((10, -6), (37, 37))),
                     icon,
-                    get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+                    get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
                     manager=MANAGER,
                     object_id="@buttonstyles_icon_tab_bottom",
                     starting_height=1,
@@ -1834,9 +1827,9 @@ class EventEditScreen(Screens):
             container = self.editor_container
 
         self.lock_buttons[name] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((x_offset, y_offset), (36, 36))),
+            ui_scale(pygame.Rect((x_offset, y_offset), (37, 37))),
             Icon.UNLOCK,
-            get_button_dict(ButtonStyles.ICON, (36, 36)),
+            get_button_dict(ButtonStyles.ICON, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon",
             container=container,
@@ -2245,16 +2238,7 @@ class EventEditScreen(Screens):
                 dead_cats.append(cat)
 
         for block in self.injury_block_list:
-            if (
-                set(block["injuries"]).intersection(set(Scar_Events.scar_allowed))
-                or block["scars"]
-            ):
-                injured_cats.extend(block["cats"])
-                # scar-able injuries are generally also possibly fatal, so plop them in dead
-                dead_cats.extend(block["cats"])
-            # injuries that don't scar but DO kill
-            elif set(block["injuries"]).intersection(set(self.fatal_conditions)):
-                dead_cats.extend(block["cats"])
+            pass
 
         death_histories = []
         injury_histories = []
@@ -4253,11 +4237,10 @@ class EventEditScreen(Screens):
     def generate_future_tab(self):
         self.open_block = "future"
 
-        self.future_element["text"] = UITextBoxTweaked(
+        self.future_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.future_info",
             ui_scale(pygame.Rect((0, 10), (295, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
         )
@@ -4286,9 +4269,9 @@ class EventEditScreen(Screens):
         )
 
         self.future_element["add"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((30, 4), (36, 36))),
+            ui_scale(pygame.Rect((30, 4), (37, 37))),
             "+",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.editor_container,
@@ -4300,9 +4283,9 @@ class EventEditScreen(Screens):
         )
 
         self.future_element["delete"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((5, 4), (36, 36))),
+            ui_scale(pygame.Rect((5, 4), (37, 37))),
             "-",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.editor_container,
@@ -4347,11 +4330,10 @@ class EventEditScreen(Screens):
         self.clear_future_constraints()
         block_info = self.get_selected_block_info()
         # TYPE
-        self.future_element["type_text"] = UITextBoxTweaked(
+        self.future_element["type_text"] = pygame_gui.elements.UITextBox(
             "<b>event_type:</b>",
             ui_scale(pygame.Rect((0, 10), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             anchors={"top_target": self.editor_element["future_start"]},
             container=self.editor_container,
@@ -4377,11 +4359,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.future_element["type_text"], "future_type", off_set=-2)
 
         # POOL
-        self.future_element["pool_text"] = UITextBoxTweaked(
+        self.future_element["pool_text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.pool_info",
             ui_scale(pygame.Rect((0, 0), (400, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["future_type"]},
@@ -4403,20 +4384,18 @@ class EventEditScreen(Screens):
             disable_selection=False,
             starting_selection=block_info["pool"]["subtype"].copy(),
         )
-        self.future_element["sub_display"] = UITextBoxTweaked(
+        self.future_element["sub_display"] = pygame_gui.elements.UITextBox(
             f"subtype:{block_info['pool']['subtype']}",
             ui_scale(pygame.Rect((10, 60), (420, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.future_element["pool_text"]},
         )
-        self.future_element["include_text"] = UITextBoxTweaked(
+        self.future_element["include_text"] = pygame_gui.elements.UITextBox(
             "event_id:",
             ui_scale(pygame.Rect((10, 0), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.future_element["sub_display"]},
@@ -4430,20 +4409,18 @@ class EventEditScreen(Screens):
                 "left_target": self.future_element["include_text"],
             },
         )
-        self.future_element["include_display"] = UITextBoxTweaked(
+        self.future_element["include_display"] = pygame_gui.elements.UITextBox(
             f"{block_info['pool']['event_id'] if block_info['pool'].get('event_id') else ''}",
             ui_scale(pygame.Rect((10, 0), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.future_element["include_text"]},
         )
-        self.future_element["exclude_text"] = UITextBoxTweaked(
+        self.future_element["exclude_text"] = pygame_gui.elements.UITextBox(
             "excluded_event_id:",
             ui_scale(pygame.Rect((10, 0), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.future_element["include_display"]},
@@ -4457,11 +4434,10 @@ class EventEditScreen(Screens):
                 "left_target": self.future_element["exclude_text"],
             },
         )
-        self.future_element["exclude_display"] = UITextBoxTweaked(
+        self.future_element["exclude_display"] = pygame_gui.elements.UITextBox(
             f"{block_info['pool']['excluded_event_id'] if block_info['pool'].get('excluded_event_id') else ''}",
             ui_scale(pygame.Rect((10, 0), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.future_element["exclude_text"]},
@@ -4470,11 +4446,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.future_element["exclude_display"], "future_pool")
 
         # DELAY
-        self.future_element["delay_text"] = UITextBoxTweaked(
+        self.future_element["delay_text"] = pygame_gui.elements.UITextBox(
             "<b>moon_delay:</b>",
             ui_scale(pygame.Rect((0, 10), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["future_pool"]},
@@ -4489,11 +4464,10 @@ class EventEditScreen(Screens):
             },
             initial_text=str(block_info["moon_delay"][0]),
         )
-        self.future_element["range_text"] = UITextBoxTweaked(
+        self.future_element["range_text"] = pygame_gui.elements.UITextBox(
             "-",
             ui_scale(pygame.Rect((0, 10), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={
@@ -4551,11 +4525,10 @@ class EventEditScreen(Screens):
             if isinstance(selection, dict):
                 selection = "new random cat"
 
-            self.future_element[f"{cat}_involved_text"] = UITextBoxTweaked(
+            self.future_element[f"{cat}_involved_text"] = pygame_gui.elements.UITextBox(
                 f"The future event's {self.test_cat_names[cat]} should be played by: ",
                 ui_scale(pygame.Rect((0, 10), (260, -1))),
                 object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-                line_spacing=1,
                 manager=MANAGER,
                 container=self.editor_container,
                 anchors={
@@ -4601,21 +4574,19 @@ class EventEditScreen(Screens):
     def create_supply_editor(self):
         # INTRO
         self.open_block = "supply"
-        self.supply_element["text"] = UITextBoxTweaked(
+        self.supply_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.supplies_info",
             ui_scale(pygame.Rect((0, 10), (300, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["other_clan"]},
         )
         # INFO DISPLAY
-        self.supply_element["display"] = UITextBoxTweaked(
+        self.supply_element["display"] = pygame_gui.elements.UITextBox(
             "No block selected",
             ui_scale(pygame.Rect((0, 30), (300, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.supply_element["text"]},
@@ -4657,9 +4628,9 @@ class EventEditScreen(Screens):
         )
 
         self.supply_element["add"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((30, 4), (36, 36))),
+            ui_scale(pygame.Rect((30, 4), (37, 37))),
             "+",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.editor_container,
@@ -4670,9 +4641,9 @@ class EventEditScreen(Screens):
             tool_tip_text="add a new block",
         )
         self.supply_element["delete"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((5, 4), (36, 36))),
+            ui_scale(pygame.Rect((5, 4), (37, 37))),
             "-",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.editor_container,
@@ -4723,11 +4694,10 @@ class EventEditScreen(Screens):
         selected_constraints = self.get_selected_block_info()
 
         # TYPE
-        self.supply_element["text"] = UITextBoxTweaked(
+        self.supply_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.supply_type_info",
             ui_scale(pygame.Rect((0, 0), (270, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.supply_element["constraint_container"],
             anchors={"top_target": self.editor_element["supply_start"]},
@@ -4751,11 +4721,10 @@ class EventEditScreen(Screens):
             )
 
         # TRIGGER
-        self.supply_element["trigger_text"] = UITextBoxTweaked(
+        self.supply_element["trigger_text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.supply_trigger_info",
             ui_scale(pygame.Rect((0, 10), (270, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.supply_element["constraint_container"],
             anchors={"top_target": self.supply_element["text"]},
@@ -4780,11 +4749,10 @@ class EventEditScreen(Screens):
             )
 
         # ADJUST
-        self.supply_element["adjust_text"] = UITextBoxTweaked(
+        self.supply_element["adjust_text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.supply_adjust_info",
             ui_scale(pygame.Rect((0, 10), (270, 250))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.supply_element["constraint_container"],
             anchors={"top_target": self.supply_element["trigger_text"]},
@@ -4828,11 +4796,10 @@ class EventEditScreen(Screens):
         if amount == "#":
             amount = 0
 
-        self.supply_element["increase_text"] = UITextBoxTweaked(
+        self.supply_element["increase_text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.supply_increase_info",
             ui_scale(pygame.Rect((280, 12), (100, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.supply_element["adjust_list"]},
@@ -4851,11 +4818,10 @@ class EventEditScreen(Screens):
         self.update_block_info()
 
     def create_other_clan_editor(self):
-        self.other_clan_element["text"] = UITextBoxTweaked(
+        self.other_clan_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.other_clan_info",
             ui_scale(pygame.Rect((0, 4), (270, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["outsider"]},
@@ -4932,7 +4898,7 @@ class EventEditScreen(Screens):
                 ),
             )
             prev_element = self.other_clan_element[button]
-        self.other_clan_element["display"] = UITextBoxTweaked(
+        self.other_clan_element["display"] = pygame_gui.elements.UITextBox(
             f"{self.other_clan_info}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -4951,11 +4917,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.other_clan_element["display"], "other_clan")
 
     def create_outsider_editor(self):
-        self.outsider_element["text"] = UITextBoxTweaked(
+        self.outsider_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.outsider_info",
             ui_scale(pygame.Rect((0, 14), (270, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
         )
@@ -5022,7 +4987,7 @@ class EventEditScreen(Screens):
                 ),
             )
             prev_element = self.outsider_element[button]
-        self.outsider_element["display"] = UITextBoxTweaked(
+        self.outsider_element["display"] = pygame_gui.elements.UITextBox(
             f"{self.outsider_info}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -5125,21 +5090,19 @@ class EventEditScreen(Screens):
         )
 
         # INTRO
-        self.injury_element["start_intro"] = UITextBoxTweaked(
+        self.injury_element["start_intro"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.injury_info",
             ui_scale(pygame.Rect((0, 10), (300, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.injury_element["container"],
         )
 
         # INFO DISPLAY
-        self.injury_element["display"] = UITextBoxTweaked(
+        self.injury_element["display"] = pygame_gui.elements.UITextBox(
             "No block selected",
             ui_scale(pygame.Rect((0, 30), (300, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.injury_element["container"],
             anchors={"top_target": self.injury_element["start_intro"]},
@@ -5178,9 +5141,9 @@ class EventEditScreen(Screens):
             self.injury_element["block_list"].set_selected_list(["0"])
 
         self.injury_element["add"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((30, 4), (36, 36))),
+            ui_scale(pygame.Rect((30, 4), (37, 37))),
             "+",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.injury_element["container"],
@@ -5192,9 +5155,9 @@ class EventEditScreen(Screens):
         )
 
         self.injury_element["delete"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((5, 4), (36, 36))),
+            ui_scale(pygame.Rect((5, 4), (37, 37))),
             "-",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.injury_element["container"],
@@ -5247,11 +5210,10 @@ class EventEditScreen(Screens):
         )
         selected_constraints = self.get_selected_block_info()
         # CAT SELECTION
-        self.injury_element["cat_intro"] = UITextBoxTweaked(
+        self.injury_element["cat_intro"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.injury_cat_info",
             ui_scale(pygame.Rect((0, 10), (300, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.injury_element["constraint_container"],
             anchors={
@@ -5280,11 +5242,10 @@ class EventEditScreen(Screens):
             },
             starting_selection=selected_constraints["cats"],
         )
-        self.injury_element["cats_info"] = UITextBoxTweaked(
+        self.injury_element["cats_info"] = pygame_gui.elements.UITextBox(
             f"cats: {selected_constraints['cats']}",
             ui_scale(pygame.Rect((10, 0), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.injury_element["constraint_container"],
             anchors={"top_target": self.injury_element["cat_intro"]},
@@ -5296,11 +5257,10 @@ class EventEditScreen(Screens):
         )
         # INJURY SELECTION
         # CAT SELECTION
-        self.injury_element["injury_intro"] = UITextBoxTweaked(
+        self.injury_element["injury_intro"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.injury_pick_info",
             ui_scale(pygame.Rect((0, 10), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.injury_element["constraint_container"],
             anchors={
@@ -5341,11 +5301,10 @@ class EventEditScreen(Screens):
                 if injury in selected_constraints["injuries"]
             ],
         )
-        self.injury_element["injury_info"] = UITextBoxTweaked(
+        self.injury_element["injury_info"] = pygame_gui.elements.UITextBox(
             f"injuries: {selected_constraints['injuries']}",
             ui_scale(pygame.Rect((10, 50), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.injury_element["constraint_container"],
             anchors={"top_target": self.injury_element["injury_intro"]},
@@ -5355,11 +5314,10 @@ class EventEditScreen(Screens):
             "injury_cat",
             container=self.injury_element["constraint_container"],
         )
-        self.injury_element["scar_text"] = UITextBoxTweaked(
+        self.injury_element["scar_text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.scar_pick_info",
             ui_scale(pygame.Rect((0, 14), (250, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.injury_element["constraint_container"],
             anchors={"top_target": self.editor_element["injury_cat"]},
@@ -5400,11 +5358,10 @@ class EventEditScreen(Screens):
             container=self.injury_element["constraint_container"],
             anchors={"top_target": self.injury_element["scar_text"]},
         )
-        self.injury_element["scar_info"] = UITextBoxTweaked(
+        self.injury_element["scar_info"] = pygame_gui.elements.UITextBox(
             f"scars: {selected_constraints['scars']}",
             ui_scale(pygame.Rect((10, 20), (200, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.injury_element["constraint_container"],
             anchors={"top_target": self.injury_element["scar_preview"]},
@@ -5434,21 +5391,19 @@ class EventEditScreen(Screens):
         )
 
         # INTRO
-        self.history_element["start_intro"] = UITextBoxTweaked(
+        self.history_element["start_intro"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.history_info",
             ui_scale(pygame.Rect((0, 10), (300, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.history_element["container"],
         )
 
         # INFO DISPLAY
-        self.history_element["display"] = UITextBoxTweaked(
+        self.history_element["display"] = pygame_gui.elements.UITextBox(
             "No block selected",
             ui_scale(pygame.Rect((0, 50), (330, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.history_element["container"],
             anchors={"top_target": self.history_element["start_intro"]},
@@ -5487,9 +5442,9 @@ class EventEditScreen(Screens):
             self.history_element["block_list"].set_selected_list(["0"])
 
         self.history_element["add"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((30, 4), (36, 36))),
+            ui_scale(pygame.Rect((30, 4), (37, 37))),
             "+",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.history_element["container"],
@@ -5501,9 +5456,9 @@ class EventEditScreen(Screens):
         )
 
         self.history_element["delete"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((5, 4), (36, 36))),
+            ui_scale(pygame.Rect((5, 4), (37, 37))),
             "-",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.history_element["container"],
@@ -5556,11 +5511,10 @@ class EventEditScreen(Screens):
         )
         selected_constraints = self.get_selected_block_info()
         # CAT SELECTION
-        self.history_element["cat_intro"] = UITextBoxTweaked(
+        self.history_element["cat_intro"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.history_cat_info",
             ui_scale(pygame.Rect((0, 10), (300, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.history_element["constraint_container"],
             anchors={
@@ -5589,11 +5543,10 @@ class EventEditScreen(Screens):
             },
             starting_selection=selected_constraints["cats"],
         )
-        self.history_element["cats_info"] = UITextBoxTweaked(
+        self.history_element["cats_info"] = pygame_gui.elements.UITextBox(
             f"cats: {selected_constraints['cats']}",
             ui_scale(pygame.Rect((10, 0), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.history_element["constraint_container"],
             anchors={"top_target": self.history_element["cat_intro"]},
@@ -5604,11 +5557,10 @@ class EventEditScreen(Screens):
             container=self.history_element["constraint_container"],
         )
 
-        self.history_element["scar_history_text"] = UITextBoxTweaked(
+        self.history_element["scar_history_text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.scar_history_info",
             ui_scale(pygame.Rect((0, 10), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.history_element["constraint_container"],
             anchors={"top_target": self.editor_element["history_cat"]},
@@ -5628,11 +5580,10 @@ class EventEditScreen(Screens):
             container=self.history_element["constraint_container"],
         )
 
-        self.history_element["reg_history_text"] = UITextBoxTweaked(
+        self.history_element["reg_history_text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.reg_history_info",
             ui_scale(pygame.Rect((0, 10), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.history_element["constraint_container"],
             anchors={"top_target": self.editor_element["history_scar"]},
@@ -5652,11 +5603,10 @@ class EventEditScreen(Screens):
             container=self.history_element["constraint_container"],
         )
 
-        self.history_element["lead_history_text"] = UITextBoxTweaked(
+        self.history_element["lead_history_text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.lead_history_info",
             ui_scale(pygame.Rect((0, 10), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.history_element["constraint_container"],
             anchors={"top_target": self.editor_element["history_reg"]},
@@ -5687,21 +5637,19 @@ class EventEditScreen(Screens):
             resize_top=False,
             anchors={"top_target": self.history_element["history"]},
         )
-        self.relationships_element["start_intro"] = UITextBoxTweaked(
+        self.relationships_element["start_intro"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.relationships_info",
             ui_scale(pygame.Rect((0, 10), (300, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.relationships_element["container"],
         )
 
         # INFO DISPLAY
-        self.relationships_element["display"] = UITextBoxTweaked(
+        self.relationships_element["display"] = pygame_gui.elements.UITextBox(
             "No block selected",
             ui_scale(pygame.Rect((0, 50), (300, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.relationships_element["container"],
             anchors={"top_target": self.relationships_element["start_intro"]},
@@ -5742,9 +5690,9 @@ class EventEditScreen(Screens):
             self.relationships_element["block_list"].set_selected_list(["0"])
 
         self.relationships_element["add"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((30, 4), (36, 36))),
+            ui_scale(pygame.Rect((30, 4), (37, 37))),
             "+",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.relationships_element["container"],
@@ -5756,9 +5704,9 @@ class EventEditScreen(Screens):
         )
 
         self.relationships_element["delete"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((5, 4), (36, 36))),
+            ui_scale(pygame.Rect((5, 4), (37, 37))),
             "-",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.relationships_element["container"],
@@ -5812,11 +5760,10 @@ class EventEditScreen(Screens):
         selected_constraints = self.get_selected_block_info()
 
         # CAT SELECTION
-        self.relationships_element["cat_intro"] = UITextBoxTweaked(
+        self.relationships_element["cat_intro"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.relationships_cat_info",
             ui_scale(pygame.Rect((0, 10), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.relationships_element["constraint_container"],
             anchors={
@@ -5830,11 +5777,10 @@ class EventEditScreen(Screens):
             anchors={"top_target": self.relationships_element["cat_intro"]},
             check=selected_constraints["mutual"],
         )
-        self.relationships_element["mutual_info"] = UITextBoxTweaked(
+        self.relationships_element["mutual_info"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.relationships_mutual_info",
             ui_scale(pygame.Rect((5, 10), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.relationships_element["constraint_container"],
             anchors={
@@ -5880,20 +5826,18 @@ class EventEditScreen(Screens):
             },
             starting_selection=self.relationships_template["cats_to"],
         )
-        self.relationships_element["cats_from_info"] = UITextBoxTweaked(
+        self.relationships_element["cats_from_info"] = pygame_gui.elements.UITextBox(
             f"cats: {selected_constraints['cats_from']}",
             ui_scale(pygame.Rect((10, 0), (110, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.relationships_element["constraint_container"],
             anchors={"top_target": self.relationships_element["cats_from_frame"]},
         )
-        self.relationships_element["cats_to_info"] = UITextBoxTweaked(
+        self.relationships_element["cats_to_info"] = pygame_gui.elements.UITextBox(
             f"cats: {selected_constraints['cats_to']}",
             ui_scale(pygame.Rect((200, 0), (110, -1))),
             object_id="#text_box_30_horizright_pad_10_10",
-            line_spacing=1,
             manager=MANAGER,
             container=self.relationships_element["constraint_container"],
             anchors={
@@ -5901,7 +5845,7 @@ class EventEditScreen(Screens):
                 "left_target": self.relationships_element["cats_from_info"],
             },
         )
-        self.relationships_element["cat_bridge_info"] = UITextBoxTweaked(
+        self.relationships_element["cat_bridge_info"] = pygame_gui.elements.UITextBox(
             (
                 "screens.event_edit.relationships_one_way"
                 if not self.relationships_element["mutual"].checked
@@ -5909,7 +5853,6 @@ class EventEditScreen(Screens):
             ),
             ui_scale(pygame.Rect((-5, 50), (200, -1))),
             object_id="#text_box_30_horizcenter_pad_10_10",
-            line_spacing=1,
             manager=MANAGER,
             container=self.relationships_element["constraint_container"],
             anchors={
@@ -5924,11 +5867,10 @@ class EventEditScreen(Screens):
             container=self.relationships_element["constraint_container"],
         )
 
-        self.relationships_element["values_text"] = UITextBoxTweaked(
+        self.relationships_element["values_text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.relationships_values_info",
             ui_scale(pygame.Rect((0, 14), (250, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.relationships_element["constraint_container"],
             anchors={"top_target": self.editor_element["relationships_cats"]},
@@ -5949,11 +5891,10 @@ class EventEditScreen(Screens):
             starting_selection=selected_constraints["values"],
         )
 
-        self.relationships_element["values_info"] = UITextBoxTweaked(
+        self.relationships_element["values_info"] = pygame_gui.elements.UITextBox(
             f"values: {selected_constraints['values']}",
             ui_scale(pygame.Rect((10, 20), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.relationships_element["constraint_container"],
             anchors={"top_target": self.relationships_element["values_text"]},
@@ -5964,11 +5905,10 @@ class EventEditScreen(Screens):
             container=self.relationships_element["constraint_container"],
         )
 
-        self.relationships_element["amount_text"] = UITextBoxTweaked(
+        self.relationships_element["amount_text"] = pygame_gui.elements.UITextBox(
             f"screens.event_edit.relationships_amount_info",
             ui_scale(pygame.Rect((0, 10), (240, 130))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.relationships_element["constraint_container"],
             anchors={
@@ -6028,11 +5968,10 @@ class EventEditScreen(Screens):
             prev_element = self.relationships_element[button]
 
     def create_exclude_involved_editor(self):
-        self.exclusion_element["intro"] = UITextBoxTweaked(
+        self.exclusion_element["intro"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.exclude_info",
             ui_scale(pygame.Rect((0, 10), (300, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
         )
@@ -6052,11 +5991,10 @@ class EventEditScreen(Screens):
             anchors={"left_target": self.exclusion_element["intro"]},
             starting_selection=self.excluded_cats,
         )
-        self.exclusion_element["display"] = UITextBoxTweaked(
+        self.exclusion_element["display"] = pygame_gui.elements.UITextBox(
             f"exclude_involved: {self.excluded_cats}",
             ui_scale(pygame.Rect((10, 10), (250, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.exclusion_element["intro"]},
@@ -6071,11 +6009,10 @@ class EventEditScreen(Screens):
 
     # NEW CATS EDITOR
     def generate_new_cats_tab(self):
-        self.new_cat_editor["intro"] = UITextBoxTweaked(
+        self.new_cat_editor["intro"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.n_c_info",
             ui_scale(pygame.Rect((0, 10), (295, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
         )
@@ -6101,9 +6038,9 @@ class EventEditScreen(Screens):
         self.update_new_cat_button_tooltips()
 
         self.new_cat_editor["add"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((30, 4), (36, 36))),
+            ui_scale(pygame.Rect((30, 4), (37, 37))),
             "+",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.editor_container,
@@ -6115,9 +6052,9 @@ class EventEditScreen(Screens):
         )
 
         self.new_cat_editor["delete"] = UISurfaceImageButton(
-            ui_scale(pygame.Rect((5, 4), (36, 36))),
+            ui_scale(pygame.Rect((5, 4), (37, 37))),
             "-",
-            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (36, 36)),
+            get_button_dict(ButtonStyles.ICON_TAB_BOTTOM, (37, 37)),
             manager=MANAGER,
             object_id="@buttonstyles_icon_tab_bottom",
             container=self.editor_container,
@@ -6128,11 +6065,10 @@ class EventEditScreen(Screens):
             tool_tip_text="delete selected cat",
         )
 
-        self.new_cat_editor["display"] = UITextBoxTweaked(
+        self.new_cat_editor["display"] = pygame_gui.elements.UITextBox(
             "No cat selected",
             ui_scale(pygame.Rect((0, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.new_cat_editor["intro"]},
@@ -6223,20 +6159,18 @@ class EventEditScreen(Screens):
                 "top_target": self.editor_element["gender"],
             },
         )
-        self.connections_element["text"] = UITextBoxTweaked(
+        self.connections_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.new_cat_parent_info",
             ui_scale(pygame.Rect((0, 14), (260, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.connections_element["adopt_parent"]},
         )
-        self.connections_element["display"] = UITextBoxTweaked(
+        self.connections_element["display"] = pygame_gui.elements.UITextBox(
             f"chosen cats: {self.selected_new_cat_info['parent']}",
             ui_scale(pygame.Rect((0, 10), (260, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.connections_element["text"]},
@@ -6269,11 +6203,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.connections_element["frame"], "connections")
 
     def create_new_cat_gender_editor(self):
-        self.new_gender_element["text"] = UITextBoxTweaked(
+        self.new_gender_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.new_cat_gender_info",
             ui_scale(pygame.Rect((0, 14), (290, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["age"]},
@@ -6306,11 +6239,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.new_gender_element["text"], "gender")
 
     def create_new_cat_age_editor(self):
-        self.new_age_element["text"] = UITextBoxTweaked(
+        self.new_age_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.new_cat_age_info",
             ui_scale(pygame.Rect((0, 14), (290, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["rank"]},
@@ -6346,11 +6278,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.new_age_element["text"], "age")
 
     def create_new_cat_status_editor(self):
-        self.new_status_element["text"] = UITextBoxTweaked(
+        self.new_status_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.new_cat_rank_info",
             ui_scale(pygame.Rect((0, 14), (260, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["backstory"]},
@@ -6377,11 +6308,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.new_status_element["text"], "rank")
 
     def create_story_editor(self):
-        self.cat_story_element["text"] = UITextBoxTweaked(
+        self.cat_story_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.cat_type_info",
             ui_scale(pygame.Rect((0, 14), (310, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["bools"]},
@@ -6428,11 +6358,12 @@ class EventEditScreen(Screens):
                 anchors={"top_target": prev_element} if prev_element else None,
             )
 
-            self.new_cat_checkbox[f"{info['tag']}_text"] = UITextBoxTweaked(
+            self.new_cat_checkbox[
+                f"{info['tag']}_text"
+            ] = pygame_gui.elements.UITextBox(
                 f"screens.event_edit.{info['tag']}",
                 ui_scale(pygame.Rect((50, 10), (370, -1))),
                 object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-                line_spacing=1,
                 manager=MANAGER,
                 container=self.new_cat_element["checkbox_container"],
                 anchors={
@@ -6448,13 +6379,12 @@ class EventEditScreen(Screens):
 
     # MAIN/RANDOM CAT EDITOR
     def generate_main_cat_tab(self):
-        self.main_cat_editor["intro"] = UITextBoxTweaked(
+        self.main_cat_editor["intro"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.mass_death_info"
             if "mass_death" in self.sub_info
             else "screens.event_edit.m_c_info",
             ui_scale(pygame.Rect((0, 10), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
         )
@@ -6481,11 +6411,10 @@ class EventEditScreen(Screens):
         self.create_backstory_editor()
 
     def generate_random_cat_tab(self):
-        self.random_cat_editor["intro"] = UITextBoxTweaked(
+        self.random_cat_editor["intro"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.r_c_info",
             ui_scale(pygame.Rect((0, 10), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
         )
@@ -6514,11 +6443,10 @@ class EventEditScreen(Screens):
     def create_backstory_editor(self, prev_element=None):
         prev_element = prev_element if prev_element else self.editor_element["traits"]
 
-        self.backstory_element["text"] = UITextBoxTweaked(
+        self.backstory_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.backstory_info",
             ui_scale(pygame.Rect((0, 14), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": prev_element},
@@ -6567,7 +6495,7 @@ class EventEditScreen(Screens):
         if backstory:
             self.backstory_element["list"].set_selected_list(list(backstory))
 
-        self.backstory_element["display"] = UITextBoxTweaked(
+        self.backstory_element["display"] = pygame_gui.elements.UITextBox(
             f"chosen backstories: {self.current_cat_dict['backstory']}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -6588,11 +6516,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.backstory_element["display"], "backstory")
 
     def create_trait_editor(self):
-        self.trait_element["text"] = UITextBoxTweaked(
+        self.trait_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.trait_info",
             ui_scale(pygame.Rect((0, 14), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["skills"]},
@@ -6649,7 +6576,7 @@ class EventEditScreen(Screens):
         if traits:
             self.trait_element["adult"].set_selected_list(list(traits))
 
-        self.trait_element["include_info"] = UITextBoxTweaked(
+        self.trait_element["include_info"] = pygame_gui.elements.UITextBox(
             f"chosen allowed traits: {self.current_cat_dict['trait']}",
             ui_scale(pygame.Rect((10, 60), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -6667,7 +6594,7 @@ class EventEditScreen(Screens):
             left_anchor=self.trait_element["include_info"],
             y_offset=60,
         )
-        self.trait_element["exclude_info"] = UITextBoxTweaked(
+        self.trait_element["exclude_info"] = pygame_gui.elements.UITextBox(
             f"chosen excluded traits: {self.current_cat_dict['not_trait']}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -6686,11 +6613,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.trait_element["exclude_info"], "traits")
 
     def create_skill_editor(self, prev_element=None):
-        self.skill_element["text"] = UITextBoxTweaked(
+        self.skill_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.skill_info",
             ui_scale(pygame.Rect((0, 14), (440, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={
@@ -6745,7 +6671,7 @@ class EventEditScreen(Screens):
             },
         )
         self.skill_element["frame"].disable()
-        self.skill_element["include_info"] = UITextBoxTweaked(
+        self.skill_element["include_info"] = pygame_gui.elements.UITextBox(
             f"chosen allowed skills: {self.current_cat_dict['skill']}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -6762,7 +6688,7 @@ class EventEditScreen(Screens):
             top_anchor=self.skill_element["paths"],
             left_anchor=self.skill_element["include_info"],
         )
-        self.skill_element["exclude_info"] = UITextBoxTweaked(
+        self.skill_element["exclude_info"] = pygame_gui.elements.UITextBox(
             f"chosen excluded skills: {self.current_cat_dict['not_skill']}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -6832,21 +6758,19 @@ class EventEditScreen(Screens):
         if self.current_cat_dict["dies"] and not self.death_element["checkbox"].checked:
             self.death_element["checkbox"].check()
 
-        self.death_element["text"] = UITextBoxTweaked(
+        self.death_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.death_info",
             ui_scale(pygame.Rect((40, 6), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": editor["intro"]},
         )
 
-        self.death_element["display"] = UITextBoxTweaked(
+        self.death_element["display"] = pygame_gui.elements.UITextBox(
             f"dies: {self.current_cat_dict['dies']}",
             ui_scale(pygame.Rect((0, 6), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={
@@ -6897,13 +6821,14 @@ class EventEditScreen(Screens):
                         self.rel_status_checkbox[info["tag"]].kill()
             # make new ones!
             for info in self.rel_tag_list:
-                self.rel_status_element[f"{info['tag']}_text"] = UITextBoxTweaked(
+                self.rel_status_element[
+                    f"{info['tag']}_text"
+                ] = pygame_gui.elements.UITextBox(
                     f"screens.event_edit.{info['tag']}",
                     ui_scale(
                         pygame.Rect((20, 40 if not prev_element else 10), (350, -1))
                     ),
                     object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-                    line_spacing=1,
                     manager=MANAGER,
                     container=self.rel_status_element["container"],
                     anchors={
@@ -6930,11 +6855,10 @@ class EventEditScreen(Screens):
             else self.editor_element["age"]
         )
         for value in self.rel_value_types.keys():
-            self.rel_status_element[f"{value}_text"] = UITextBoxTweaked(
+            self.rel_status_element[f"{value}_text"] = pygame_gui.elements.UITextBox(
                 f"{value} levels allowed:",
                 ui_scale(pygame.Rect((40, 10), (-1, -1))),
                 object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-                line_spacing=1,
                 manager=MANAGER,
                 container=self.editor_container,
                 anchors={
@@ -6978,11 +6902,10 @@ class EventEditScreen(Screens):
 
             prev_element = self.rel_status_element[f"{value}_text"]
 
-        self.rel_status_element["display"] = UITextBoxTweaked(
+        self.rel_status_element["display"] = pygame_gui.elements.UITextBox(
             f"chosen relationship_status: {self.current_cat_dict['rel_status']}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": prev_element},
@@ -6998,11 +6921,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.rel_status_element["display"], "rel_status")
 
     def create_age_editor(self):
-        self.age_element["text"] = UITextBoxTweaked(
+        self.age_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.age_info",
             ui_scale(pygame.Rect((0, 6), (220, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["rank"]},
@@ -7021,11 +6943,10 @@ class EventEditScreen(Screens):
             starting_height=1,
             starting_selection=self.current_cat_dict["age"],
         )
-        self.age_element["display"] = UITextBoxTweaked(
+        self.age_element["display"] = pygame_gui.elements.UITextBox(
             f"chosen age: {self.current_cat_dict['age']}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.age_element["text"]},
@@ -7039,11 +6960,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.age_element["display"], "age")
 
     def create_rank_editor(self, prev_element=None):
-        self.rank_element["text"] = UITextBoxTweaked(
+        self.rank_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.rank_info",
             ui_scale(pygame.Rect((0, 10), (220, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={
@@ -7066,11 +6986,10 @@ class EventEditScreen(Screens):
             },
             starting_selection=self.current_cat_dict["rank"],
         )
-        self.rank_element["display"] = UITextBoxTweaked(
+        self.rank_element["display"] = pygame_gui.elements.UITextBox(
             f"chosen rank: {self.current_cat_dict['rank']}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.rank_element["text"]},
@@ -7101,11 +7020,10 @@ class EventEditScreen(Screens):
         self.create_acc_editor()
 
     def create_acc_editor(self):
-        self.acc_element["text"] = UITextBoxTweaked(
+        self.acc_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.acc_info",
             ui_scale(pygame.Rect((0, 15), (450, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.frequency_element["text"]},
@@ -7140,7 +7058,7 @@ class EventEditScreen(Screens):
             },
         )
 
-        self.acc_element["display"] = UITextBoxTweaked(
+        self.acc_element["display"] = pygame_gui.elements.UITextBox(
             f"chosen accessories: {self.acc_info}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -7210,11 +7128,10 @@ class EventEditScreen(Screens):
         )
 
     def create_frequency_editor(self):
-        self.frequency_element["text"] = UITextBoxTweaked(
+        self.frequency_element["text"] = pygame_gui.elements.UITextBox(
             "<b>frequency:</b>",
             ui_scale(pygame.Rect((0, 15), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["tag"]},
@@ -7261,11 +7178,10 @@ class EventEditScreen(Screens):
 
         self.update_basic_checkboxes()
 
-        self.rank_tag_checkbox["text"] = UITextBoxTweaked(
+        self.rank_tag_checkbox["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.rank_tags",
             ui_scale(pygame.Rect((0, 10), (250, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.tag_element["collapse_container"],
             anchors={
@@ -7302,11 +7218,10 @@ class EventEditScreen(Screens):
                 rank_string = (
                     f"two {rank}s" if rank not in ("deputy", "leader") else rank
                 )
-            self.rank_tag_checkbox[f"{rank}_text"] = UITextBoxTweaked(
+            self.rank_tag_checkbox[f"{rank}_text"] = pygame_gui.elements.UITextBox(
                 rank_string,
                 ui_scale(check_box_rect),
                 object_id="#text_box_30_horizright_pad_10_10",
-                line_spacing=1,
                 manager=MANAGER,
                 container=self.tag_element["collapse_container"],
                 anchors={
@@ -7319,7 +7234,7 @@ class EventEditScreen(Screens):
 
             prev_element = self.rank_tag_checkbox[f"{rank}_text"]
 
-        self.tag_element["display"] = UITextBoxTweaked(
+        self.tag_element["display"] = pygame_gui.elements.UITextBox(
             f"chosen tags: {self.tag_info}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -7368,11 +7283,12 @@ class EventEditScreen(Screens):
                 }
                 continue
 
-            self.basic_tag_checkbox[f"{info['tag']}_text"] = UITextBoxTweaked(
+            self.basic_tag_checkbox[
+                f"{info['tag']}_text"
+            ] = pygame_gui.elements.UITextBox(
                 f"screens.event_edit.{info['tag']}",
                 ui_scale(pygame.Rect((0, 10), (350, -1))),
                 object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-                line_spacing=1,
                 manager=MANAGER,
                 container=self.tag_element["basic_checkbox_container"],
                 anchors={
@@ -7395,11 +7311,10 @@ class EventEditScreen(Screens):
         self.update_tag_info()
 
     def create_type_editor(self):
-        self.type_element["text"] = UITextBoxTweaked(
+        self.type_element["text"] = pygame_gui.elements.UITextBox(
             "<b>sub/type:</b>",
             ui_scale(pygame.Rect((0, 14), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.season_element["display"]},
@@ -7424,7 +7339,7 @@ class EventEditScreen(Screens):
 
         self.update_sub_buttons(self.event_types[self.type_info[0]])
 
-        self.type_element["display"] = UITextBoxTweaked(
+        self.type_element["display"] = pygame_gui.elements.UITextBox(
             f"chosen subtypes: {self.sub_info}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -7464,11 +7379,10 @@ class EventEditScreen(Screens):
         )
 
     def create_season_editor(self):
-        self.season_element["text"] = UITextBoxTweaked(
+        self.season_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.season_info",
             ui_scale(pygame.Rect((0, 10), (250, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.location_element["display"]},
@@ -7491,7 +7405,7 @@ class EventEditScreen(Screens):
             },
         )
 
-        self.season_element["display"] = UITextBoxTweaked(
+        self.season_element["display"] = pygame_gui.elements.UITextBox(
             f"chosen season: {self.season_info}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -7510,11 +7424,10 @@ class EventEditScreen(Screens):
         self.create_divider(self.season_element["display"], "season")
 
     def create_location_editor(self):
-        self.location_element["text"] = UITextBoxTweaked(
+        self.location_element["text"] = pygame_gui.elements.UITextBox(
             "screens.event_edit.location_info",
             ui_scale(pygame.Rect((0, 10), (450, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"top_target": self.editor_element["event_id"]},
@@ -7541,7 +7454,7 @@ class EventEditScreen(Screens):
             )
             prev_element = self.location_element[biome]
 
-        self.location_element["display"] = UITextBoxTweaked(
+        self.location_element["display"] = pygame_gui.elements.UITextBox(
             f"chosen location: {self.location_info}",
             ui_scale(pygame.Rect((10, 10), (380, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
@@ -7592,11 +7505,10 @@ class EventEditScreen(Screens):
             prev_element = self.location_element[camp]
 
     def create_event_id_editor(self):
-        self.event_id_element["text"] = UITextBoxTweaked(
+        self.event_id_element["text"] = pygame_gui.elements.UITextBox(
             f"<b>event_id:</b>",
             ui_scale(pygame.Rect((0, 10), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
         )
@@ -7608,11 +7520,10 @@ class EventEditScreen(Screens):
             initial_text=self.event_id_info if self.event_id_info else "",
         )
 
-        self.event_id_element["check_text"] = UITextBoxTweaked(
+        self.event_id_element["check_text"] = pygame_gui.elements.UITextBox(
             "",
             ui_scale(pygame.Rect((0, 10), (-1, -1))),
             object_id=get_text_box_theme("#text_box_30_horizleft_pad_10_10"),
-            line_spacing=1,
             manager=MANAGER,
             container=self.editor_container,
             anchors={"left_target": self.event_id_element["entry"]},

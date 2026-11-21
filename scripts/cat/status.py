@@ -666,10 +666,10 @@ class Status:
             return CatGroup.UNKNOWN_RESIDENCE_ID
 
         # meanwhile clan cats go wherever their guide points them
+        # LG: changed a bit for following
         if game.clan.followingsc:
             return CatGroup.STARCLAN_ID
-        else:
-            return CatGroup.DARK_FOREST_ID
+        return CatGroup.DARK_FOREST_ID
 
     def send_to_afterlife(self, target_ID: str = None):
         """

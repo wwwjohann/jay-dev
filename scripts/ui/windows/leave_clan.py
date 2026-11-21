@@ -1,12 +1,11 @@
 from random import choice
-from re import sub
 
 import i18n
 import pygame
 import pygame_gui
 
 from scripts.cat.cats import Cat
-from scripts.cat.enums import CatSocial, CatGroup
+from scripts.cat.enums import CatSocial, CatStanding, CatThought, CatRank
 from scripts.game_structure import game
 from scripts.game_structure.screen_settings import MANAGER
 from scripts.ui.elements.checkbox import UICheckbox
@@ -24,21 +23,15 @@ class LeaveClanWindow(GameWindow):
     """This window allows the user to send the selected cat away from the Clan"""
 
     def __init__(self, cat: Cat):
-        # LG
-        # adjusting height based on additional clans
-        height = 370
-        for clan in game.clan.all_other_clans:
-            height += 31
-        # ---
         super().__init__(
-            ui_scale(pygame.Rect((225, 130), (350, height))),
+            ui_scale(pygame.Rect((250, 225), (300, 330))),
         )
+
         self.checkboxes = {}
         self.the_cat = cat
         self.chosen_social = None
-        # LG
-        self.new_group_ID = None
-        self.error = None
+        self.chosen_clan = None
+        self.clan_choice = False
 
         self.heading = pygame_gui.elements.UITextBox(
             "windows.leave_clan",
@@ -50,35 +43,22 @@ class LeaveClanWindow(GameWindow):
         )
 
         prev_element = self.heading
-        # LG edits: changes these items to lists to add group IDs
-        social_list = [
-            (CatSocial.CLANCAT, CatGroup.PLAYER_CLAN_ID, (game.clan.name + "Clan")),
-            (CatSocial.LONER, CatGroup.LONER_GROUP_ID, "Loner group"),
-            (CatSocial.ROGUE, CatGroup.ROGUE_GROUP_ID, "Rogue group"),
-            (CatSocial.KITTYPET, CatGroup.HOUSEHOLD_ID, "Twolegplace"),
-        ]
-        for other_clan in game.clan.all_other_clans:
-            social_list.append(
-                (CatSocial.CLANCAT, other_clan.group_ID, (other_clan.name + "Clan"))
-            )
-
-        for social in social_list:
+        for social in (
+            CatSocial.LONER,
+            CatSocial.ROGUE,
+            CatSocial.KITTYPET,
+            CatSocial.CLANCAT,
+        ):
             self.checkboxes[social] = UICheckbox(
-                position=(-60, 10),
+                position=(-40, 18),
                 manager=MANAGER,
                 container=self,
                 anchors={"top_target": prev_element, "centerx": "centerx"},
             )
-            # LG
-            if social[1] == cat.status.group_ID:
-                self.checkboxes[social].disable()
-            else:
-                self.checkboxes[social].enable()
-            # ---
 
-            self.checkboxes[f"{social[0]}_text"] = pygame_gui.elements.UITextBox(
-                i18n.t(social[2], count=1),
-                ui_scale(pygame.Rect((0, 10), (200, -1))),
+            self.checkboxes[f"{social}_text"] = pygame_gui.elements.UITextBox(
+                f"general.{social}",
+                ui_scale(pygame.Rect((0, 18), (100, -1))),
                 object_id="#text_box_30_horizleft_spacing_95",
                 manager=MANAGER,
                 container=self,
@@ -91,7 +71,7 @@ class LeaveClanWindow(GameWindow):
             prev_element = self.checkboxes[social]
 
         self.done_button = UISurfaceImageButton(
-            ui_scale(pygame.Rect((0, height - 50), (77, 30))),
+            ui_scale(pygame.Rect((0, 280), (77, 30))),
             "buttons.done_lower",
             get_button_dict(ButtonStyles.SQUOVAL, (77, 30)),
             object_id="@buttonstyles_squoval",
@@ -99,42 +79,44 @@ class LeaveClanWindow(GameWindow):
             container=self,
             anchors={"centerx": "centerx"},
         )
-        self.error = pygame_gui.elements.UITextBox(
-            "You can't join new groups yet!",
-            ui_scale(pygame.Rect((0, height - 90), (400, -1))),
-            object_id="#text_box_30_horizcenter",
-            manager=MANAGER,
-            container=self,
-            anchors={"centerx": "centerx"},
-        )
-        if cat == game.clan.your_cat:
-            self.done_button.disable()
-            self.error.show()
-        else:
-            self.done_button.enable()
-            self.error.hide()
+
+    def create_clan_checkboxes(self):
+        self.clan_choice = True
+        self.heading.set_text("windows.join_clan")
+
+        for name in self.checkboxes:
+            self.checkboxes[name].kill()
+
+        self.checkboxes = {}
+        prev_element = self.heading
+        for other_clan in game.clan.all_other_clans:
+            self.checkboxes[other_clan] = UICheckbox(
+                position=(-50, 10),
+                manager=MANAGER,
+                container=self,
+                anchors={"top_target": prev_element, "centerx": "centerx"},
+            )
+            self.checkboxes[f"{other_clan}_text"] = pygame_gui.elements.UITextBox(
+                f"{other_clan.name}",
+                ui_scale(pygame.Rect((0, 10), (150, -1))),
+                object_id="#text_box_30_horizleft_spacing_95",
+                manager=MANAGER,
+                container=self,
+                text_kwargs={"count": 1},
+                anchors={
+                    "top_target": prev_element,
+                    "left_target": self.checkboxes[other_clan],
+                },
+            )
+            prev_element = self.checkboxes[other_clan]
 
     def process_event(self, event):
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
             if event.ui_element == self.done_button:
-                # LG edits
-                if self.new_group_ID in (
-                    CatGroup.ROGUE_GROUP_ID,
-                    CatGroup.LONER_GROUP,
-                    CatGroup.HOUSEHOLD_ID,
-                ):
-                    # this cat is becoming a member of an outsider group
-                    self.the_cat.leave_clan(
-                        self.chosen_social, self.new_group_ID, cat_age=self.the_cat.age
-                    )
-                elif self.new_group_ID != CatGroup.PLAYER_CLAN_ID:
-                    # this cat is joining a non-player clan
-                    # TODO: populate clan?
-                    self.the_cat.status.add_to_group(str(self.new_group_ID))
+                if self.clan_choice == True:
+                    self.handle_clan_choice()
                 else:
-                    # this cat is joining the player clan
-                    self.the_cat.add_to_clan()
-                # ---
+                    self.the_cat.leave_clan(self.chosen_social)
                 game.all_screens[GameScreen.PROFILE].exit_screen()
                 game.all_screens[GameScreen.PROFILE].screen_switches()
                 self.kill()
@@ -148,6 +130,30 @@ class LeaveClanWindow(GameWindow):
                         button.uncheck()
                     else:
                         button.check()
-                        self.chosen_social = CatSocial(name[0])
-                        self.new_group_ID = name[1]
+                        if self.clan_choice == True:
+                            self.chosen_clan = name.group_ID
+                        elif name == "clancat":
+                            self.create_clan_checkboxes()
+                        else:
+                            self.chosen_social = CatSocial(name)
         return super().process_event(event)
+
+    def handle_clan_choice(self):
+        if not self.chosen_clan:
+            self.chosen_clan = choice(game.clan.other_clan_IDs)
+
+        if self.the_cat.status.rank in (CatRank.DEPUTY, CatRank.LEADER):
+            self.the_cat.rank_change(CatRank.WARRIOR, resort=True)
+
+        self.the_cat.status.add_to_group(
+            new_group_ID=self.chosen_clan,
+            standing_with_past_group=CatStanding.LEFT,
+        )
+
+        self.the_cat.update_mentor()
+        for app in self.the_cat.apprentice.copy():
+            fetched_cat = Cat.fetch_cat(app)
+            if isinstance(fetched_cat, Cat):
+                fetched_cat.update_mentor()
+
+        self.the_cat.assign_thought()

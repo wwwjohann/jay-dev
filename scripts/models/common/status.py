@@ -41,3 +41,4 @@ class Status(Enum):
     not_clancat = "-clancat"
     guide = "guide"
     not_guide = "-guide"
+    any = "any"

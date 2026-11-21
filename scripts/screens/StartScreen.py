@@ -40,8 +40,10 @@ from ..game_structure.screen_settings import MANAGER
 from ..game_structure.game.switches import switch_get_value, Switch
 from ..housekeeping.datadir import get_cache_dir
 from ..housekeeping.update import has_update, UpdateChannel, get_latest_version_number
-from ..housekeeping.version import get_version_info
+from ..housekeeping.game_version import get_version_info
 from ..ui.generate_button import get_button_dict, ButtonStyles
+from scripts.ui.windows.dev_tool_windows.tortie_patch_tool import TortiePatchToolWindow
+from scripts.ui.windows.dev_tool_windows.white_patch_tool import WhitePatchToolWindow
 
 logger = logging.getLogger(__name__)
 has_checked_for_update = False
@@ -249,12 +251,34 @@ class StartScreen(Screens):
 
         if constants.CONFIG["dev_tools"]:
             self.elements["event_edit"] = UISurfaceImageButton(
-                ui_scale(pygame.Rect((70, 15), (200, 30))),
+                ui_scale(pygame.Rect((15, 310), (200, 30))),
                 "buttons.event_edit",
                 image_dict=get_button_dict(ButtonStyles.MAINMENU, (200, 30)),
                 object_id="@buttonstyles_mainmenu",
                 manager=MANAGER,
-                anchors={"top_target": self.elements["quit"]},
+                anchors={"left_target": self.elements["continue"]},
+            )
+            self.elements["tortie_patch"] = UISurfaceImageButton(
+                ui_scale(pygame.Rect((15, 15), (200, 30))),
+                "buttons.tortie_patch",
+                image_dict=get_button_dict(ButtonStyles.MAINMENU, (200, 30)),
+                object_id="@buttonstyles_mainmenu",
+                manager=MANAGER,
+                anchors={
+                    "top_target": self.elements["event_edit"],
+                    "left_target": self.elements["continue"],
+                },
+            )
+            self.elements["white_patch"] = UISurfaceImageButton(
+                ui_scale(pygame.Rect((15, 15), (200, 30))),
+                "buttons.white_patch",
+                image_dict=get_button_dict(ButtonStyles.MAINMENU, (200, 30)),
+                object_id="@buttonstyles_mainmenu",
+                manager=MANAGER,
+                anchors={
+                    "top_target": self.elements["tortie_patch"],
+                    "left_target": self.elements["continue"],
+                },
             )
 
         interactive_elements = list(self.elements.values())
@@ -346,10 +370,11 @@ class StartScreen(Screens):
         self.closebtn.hide()
 
         self.update_button = UISurfaceImageButton(
-            ui_scale(pygame.Rect((577, 25), (153, 30))),
+            ui_scale(pygame.Rect((-190, 25), (185, 30))),
             "buttons.update_available",
-            get_button_dict(ButtonStyles.SQUOVAL, (153, 30)),
-            object_id="@buttonstyles_squoval",
+            get_button_dict(ButtonStyles.MAINMENU, (185, 30)),
+            object_id="@buttonstyles_mainmenu",
+            anchors={"right": "right", "right_target": self.elements["bug_report"]},
             manager=MANAGER,
             visible=False,
         )

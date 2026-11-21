@@ -1,6 +1,9 @@
 {
-    "spritesheet": "patches_tortie",
-    "sprite_list": [
+    "spritesheet": ["patches_tortie0", "patches_tortie1"],
+    "sprite_lists_differ": true,
+    "common_sheet_name": "patches_tortie",
+    "sprite_list": {
+        "patches_tortie0": [
             [
                 "ONE",
                 "TWO",
@@ -48,11 +51,33 @@
                 "BLANKET",
                 "BELOVED",
                 "BODY"
-            ],
+            ]
+        ],
+        "patches_tortie1": [
             [
                 "SHILOH",
                 "FRECKLED",
-                "HEARTBEAT"
+                "HEARTBEAT",
+                "CHERRYTAIL",
+                "TURTLECRAWL",
+                "LARKPETAL",
+                "TAILTIP_T",
+                "MILQUE",
+                "POWDERSNOW",
+                "BIBFULL_T"
+            ],
+            [
+                "TAILTIPREVERSE_T",
+                "UNDERTAIL_T",
+                "PAW_FR_T",
+                "PAW_FL_CLOVERTAIL",
+                "PAW_BR_WING",
+                "PAW_BL_SPLOTCH",
+                "UNDERPAWS_T",
+                "BELLY_T",
+                "BOTHEARS_T",
+                "EYELINER_T"
             ]
         ]
+    }
 }

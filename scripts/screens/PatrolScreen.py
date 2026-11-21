@@ -6,8 +6,9 @@ import pygame
 import pygame_gui
 
 from scripts.cat.cats import Cat
-from scripts.events_module.patrol.patrol import Patrol
+from scripts.events_module.patrol.patrol import Patrol, get_patrol_temperament
 from scripts.game_structure import game
+from ..events_module.patrol.enums import PatrolChoice
 from ..ui.elements.sprite_button import UISpriteButton
 from ..ui.elements.image_button import UIImageButton
 from ..ui.elements.surface_image_button import UISurfaceImageButton
@@ -21,6 +22,7 @@ from ..clan_package.settings import get_clan_setting
 from ..game_structure import image_cache, constants
 from ..game_structure.game.switches import switch_set_value, Switch
 from ..game_structure.game.settings import game_setting_get
+from scripts.config import get_config
 from ..cat.enums import CatRank
 from ..game_structure.propagating_thread import PropagatingThread
 from ..game_structure.screen_settings import MANAGER
@@ -414,11 +416,11 @@ class PatrolScreen(Screens):
     def handle_patrol_events_event(self, event):
         inp = None
         if event.ui_element == self.elements["proceed"]:
-            inp = "proceed"
+            inp = PatrolChoice.PROCEED
         elif event.ui_element == self.elements["not_proceed"]:
-            inp = "notproceed"
+            inp = PatrolChoice.DECLINE
         elif event.ui_element == self.elements["antagonize"]:
-            inp = "antagonize"
+            inp = PatrolChoice.ANTAGONIZE
 
         if inp:
             if (
@@ -592,56 +594,62 @@ class PatrolScreen(Screens):
             self.elements["add_six"].enable()
             self.elements["random"].enable()
 
-            # making sure meds don't get the option for other patrols
-            if any(
-                (cat.status.rank.is_any_medicine_rank() for cat in self.current_patrol)
-            ):
-                self.patrol_type = "med"
-            else:
-                if self.patrol_type == "med":
-                    self.patrol_type = "general"
+            self.elements["info"].kill()  # clearing the text before displaying new text
 
-            if switch_get_value(Switch.patrol_category) == "clangen":
-                self.elements["paw"].enable()
-                self.elements["mouse"].enable()
-                self.elements["claws"].enable()
-                self.elements["herb"].enable()
-            else:
+            if not get_config("patrol_related.allow_player_selection.all"):
                 self.elements["paw"].disable()
                 self.elements["mouse"].disable()
                 self.elements["claws"].disable()
                 self.elements["herb"].disable()
+                text = "screens.patrol.random_patrol"
 
-            if self.patrol_type != "med" and self.current_patrol:
-                self.elements["herb"].disable()
-                if self.patrol_type == "med":
-                    self.patrol_type = "general"
-
-            self.elements["info"].kill()
-            text = ""
-            if switch_get_value(Switch.patrol_category) == "clangen":
-                if self.patrol_type == "general":
-                    text = "screens.patrol.random_patrol"
-                elif self.patrol_type == "training":
-                    text = "screens.patrol.training"
-                elif self.patrol_type == "border":
-                    text = "screens.patrol.border"
-                elif self.patrol_type == "hunting":
-                    text = "screens.patrol.hunting"
-                elif self.patrol_type == "med":
-                    if self.current_patrol:
-                        text = "screens.patrol.herb_gathering"
-                        self.elements["mouse"].disable()
-                        self.elements["claws"].disable()
-                        self.elements["paw"].disable()
+            else:
+                if switch_get_value(Switch.patrol_category) == "clangen":
+                    # making sure meds don't get the option for other patrols
+                    if any(
+                        (
+                            cat.status.rank.is_any_medicine_rank()
+                            for cat in self.current_patrol
+                        )
+                    ):
+                        self.patrol_type = "med"
                     else:
-                        text = "screens.patrol.herb_gathering"
-            elif switch_get_value(Switch.patrol_category) == "lifegen":
-                text = "lifegen"
-            elif switch_get_value(Switch.patrol_category) == "df":
-                text = "dark forest"
-            elif switch_get_value(Switch.patrol_category) == "date":
-                text = "date"
+                        if self.patrol_type == "med":
+                            self.patrol_type = "general"
+
+                    self.elements["paw"].enable()
+                    self.elements["mouse"].enable()
+                    self.elements["claws"].enable()
+                    self.elements["herb"].enable()
+
+                    if self.patrol_type != "med" and self.current_patrol:
+                        self.elements["herb"].disable()
+                        if self.patrol_type == "med":
+                            self.patrol_type = "general"
+                    if self.patrol_type == "general":
+                        text = "screens.patrol.random_patrol"
+                    elif self.patrol_type == "training":
+                        text = "screens.patrol.training"
+                    elif self.patrol_type == "border":
+                        text = "screens.patrol.border"
+                    elif self.patrol_type == "hunting":
+                        text = "screens.patrol.hunting"
+                    elif self.patrol_type == "med":
+                        if self.current_patrol:
+                            text = "screens.patrol.herb_gathering"
+                            self.elements["mouse"].disable()
+                            self.elements["claws"].disable()
+                            self.elements["paw"].disable()
+                        else:
+                            text = "screens.patrol.herb_gathering"
+                    else:
+                        text = ""
+                elif switch_get_value(Switch.patrol_category) == "lifegen":
+                    text = "lifegen"
+                elif switch_get_value(Switch.patrol_category) == "df":
+                    text = "dark forest"
+                elif switch_get_value(Switch.patrol_category) == "date":
+                    text = "date"
 
             self.elements["info"] = pygame_gui.elements.UITextBox(
                 text,
@@ -692,7 +700,7 @@ class PatrolScreen(Screens):
                 self.elements["patrol_tab"].enable()
                 self.elements["skills"].disable()
 
-            if self.selected_cat != None:
+            if self.selected_cat is not None:
                 if (
                     "cycle_app_mentor_right_button" in self.elements
                     and "cycle_app_mentor_left_button" in self.elements
@@ -710,7 +718,7 @@ class PatrolScreen(Screens):
                     else:
                         self.elements["cycle_app_mentor_left_button"].enable()
 
-                    if self.selected_cat.mentor != None:
+                    if self.selected_cat.mentor is not None:
                         self.elements["cycle_app_mentor_left_button"].hide()
                         self.elements["cycle_app_mentor_right_button"].hide()
 
@@ -870,18 +878,22 @@ class PatrolScreen(Screens):
         self.elements["herb"].disable()
 
         # Able cat page buttons
-        self.elements["last_page"] = UIImageButton(
-            ui_scale(pygame.Rect((75, 462), (34, 34))),
-            "",
-            object_id="#patrol_last_page",
+        self.elements["last_page"] = UISurfaceImageButton(
+            ui_scale(pygame.Rect((75, -32), (34, 34))),
+            Icon.ARROW_LEFT,
+            get_button_dict(ButtonStyles.ICON_TAB_TOP, (34, 34)),
+            object_id="@buttonstyles_icon_tab_top",
             starting_height=2,
+            anchors={"bottom": "bottom", "bottom_target": self.elements["able_frame"]},
             manager=MANAGER,
         )
-        self.elements["next_page"] = UIImageButton(
-            ui_scale(pygame.Rect((241, 462), (34, 34))),
-            "",
-            object_id="#patrol_next_page",
+        self.elements["next_page"] = UISurfaceImageButton(
+            ui_scale(pygame.Rect((241, -32), (34, 34))),
+            Icon.ARROW_RIGHT,
+            get_button_dict(ButtonStyles.ICON_TAB_TOP, (34, 34)),
+            object_id="@buttonstyles_icon_tab_top",
             starting_height=2,
+            anchors={"bottom": "bottom", "bottom_target": self.elements["able_frame"]},
             manager=MANAGER,
         )
 
@@ -1045,7 +1057,7 @@ class PatrolScreen(Screens):
     def run_patrol_start(self):
         """Runs patrol start. To be run in a separate thread."""
         try:
-            self.display_text = self.patrol_obj.setup_patrol(
+            self.display_text = self.patrol_obj.begin_patrol(
                 self.current_patrol, self.patrol_type
             )
         except RuntimeError:
@@ -1099,7 +1111,6 @@ class PatrolScreen(Screens):
 
         # Prepare Intro Text
         # adjusting text for solo patrols
-        # intro_text = adjust_patrol_text(intro_text, self.patrol_obj)
         self.elements["patrol_text"] = pygame_gui.elements.UITextBox(
             self.display_text,
             ui_scale(pygame.Rect((385, 172), (335, 250))),
@@ -1112,7 +1123,7 @@ class PatrolScreen(Screens):
         skills = []
         traits = []
         for x in self.patrol_obj.patrol_cats:
-            if x != self.patrol_obj.patrol_leader:
+            if x != self.patrol_obj.involved_cats["p_l"]:
                 members.append(str(x.name))
         for x in self.patrol_obj.patrol_cats:
             if (t := i18n.t(f"cat.personality.{x.personality.trait}")) not in traits:
@@ -1136,12 +1147,13 @@ class PatrolScreen(Screens):
             object_id="#text_box_22_horizleft",
             manager=MANAGER,
             text_kwargs={
-                "leader": str(self.patrol_obj.patrol_leader.name),
-                "p_l": self.patrol_obj.patrol_leader,
+                "leader": str(self.patrol_obj.involved_cats["p_l"].name),
+                "p_l": self.patrol_obj.involved_cats["p_l"],
                 "members": self.get_list_text(members),
                 "patrol_cats": members,
                 "skills": self.get_list_text(skills),
                 "traits": self.get_list_text(traits),
+                "patrol_temperament": self.get_list_text(self.patrol_obj.temperament),
             },
         )
 
@@ -1191,36 +1203,19 @@ class PatrolScreen(Screens):
         if not self.patrol_obj.patrol_event.antag_success_outcomes:
             self.elements["antagonize"].hide()
 
-    def run_patrol_proceed(self, user_input):
+    def run_patrol_proceed(self, user_input: PatrolChoice):
         """Proceeds the patrol - to be run in the separate thread."""
-        if user_input in ["nopro", "notproceed"]:
-            (
-                self.display_text,
-                self.results_text,
-                self.rel_results,
-                self.outcome_art,
-            ) = self.patrol_obj.proceed_patrol("decline")
-        elif user_input in ["antag", "antagonize"]:
-            (
-                self.display_text,
-                self.results_text,
-                self.rel_results,
-                self.outcome_art,
-            ) = self.patrol_obj.proceed_patrol("antag")
-        else:
-            (
-                self.display_text,
-                self.results_text,
-                self.rel_results,
-                self.outcome_art,
-            ) = self.patrol_obj.proceed_patrol("proceed")
+        (
+            self.display_text,
+            self.results_text,
+            self.rel_results,
+            self.outcome_art,
+        ) = self.patrol_obj.proceed_patrol(user_input)
 
     def open_patrol_complete_screen(self):
-        """Deals with the next stage of the patrol, including antagonize, proceed, and do not proceed.
-        You must put the type of next step (user input) into the user_input parameter.
-        For antagonize: user_input = "antag" or "antagonize"
-        For Proceed: user_input = "pro" or "proceed"
-        For do not Proceed: user_input = "nopro" or "notproceed" """
+        """
+        Deals with the next stage of the patrol, including antagonize, proceed, and do not proceed.
+        """
         self.patrol_stage = "patrol_complete"
 
         self.elements["clan_return"] = UIImageButton(
@@ -1288,19 +1283,26 @@ class PatrolScreen(Screens):
             for the_cat in Cat.all_cats_list:
                 if (
                     the_cat.ID not in game.patrolled
-                    and the_cat.status.rank.is_allowed_to_patrol(the_cat)
-                    and the_cat.status.alive_in_your_cat_group
+                    and the_cat.status.rank.is_allowed_to_patrol()
+                    and the_cat.status.alive_in_player_clan
                     and the_cat not in self.current_patrol
-                    and not the_cat.not_working()
+                    and the_cat.can_work()
                 ):
                     if (
-                        the_cat.status.rank == CatRank.NEWBORN
-                        or constants.CONFIG["fun"]["all_cats_are_newborn"]
+                        the_cat.ID not in game.patrolled
+                        and the_cat.status.rank.is_allowed_to_patrol(the_cat)
+                        and the_cat.status.alive_in_your_cat_group
+                        and the_cat not in self.current_patrol
+                        and not the_cat.not_working()
                     ):
-                        if constants.CONFIG["fun"]["newborns_can_patrol"]:
+                        if (
+                            the_cat.status.rank == CatRank.NEWBORN
+                            or constants.CONFIG["fun"]["all_cats_are_newborn"]
+                        ):
+                            if constants.CONFIG["fun"]["newborns_can_patrol"]:
+                                self.able_cats.append(the_cat)
+                        else:
                             self.able_cats.append(the_cat)
-                    else:
-                        self.able_cats.append(the_cat)
 
         elif switch_get_value(Switch.patrol_category) == "lifegen":
             the_cat = game.clan.your_cat
@@ -1473,6 +1475,9 @@ class PatrolScreen(Screens):
             text_kwargs={
                 "skills": ", ".join(patrol_skills),
                 "traits": ", ".join(patrol_traits),
+                "patrol_temperament": ", ".join(
+                    filter(None, get_patrol_temperament(self.current_patrol))
+                ),
             },
         )
 
@@ -1653,13 +1658,13 @@ class PatrolScreen(Screens):
                     text_kwargs={"count": 1},
                 )
                 self.elements["mate_button"] = UISurfaceImageButton(
-                    ui_scale(pygame.Rect((148, -4), (102, 26))),
+                    ui_scale(pygame.Rect((148, -4), (104, 26))),
                     (
                         "screens.patrol.select"
                         if self.mate in self.able_cats
                         else "screens.patrol.unavailable"
                     ),
-                    get_button_dict(ButtonStyles.HEADER_MIRRORED, (102, 26)),
+                    get_button_dict(ButtonStyles.HEADER_MIRRORED, (104, 26)),
                     object_id="@buttonstyles_header_mirrored",
                     manager=MANAGER,
                     anchors={"top_target": self.elements["mate_frame"]},
@@ -1751,7 +1756,7 @@ class PatrolScreen(Screens):
 
                     # Button to switch to that cat
                     self.elements["app_mentor_button"] = UISurfaceImageButton(
-                        ui_scale(pygame.Rect((548, -4), (104, 26))),
+                        ui_scale(pygame.Rect((549, -4), (104, 26))),
                         (
                             "screens.patrol.select"
                             if self.app_mentor in self.able_cats
@@ -1767,7 +1772,7 @@ class PatrolScreen(Screens):
                         self.elements["app_mentor_button"].disable()
 
                     # Buttons to cycle between apprentices
-                    if self.selected_cat.mentor == None:
+                    if self.selected_cat.mentor is None:
                         self.elements[
                             "cycle_app_mentor_left_button"
                         ] = UISurfaceImageButton(

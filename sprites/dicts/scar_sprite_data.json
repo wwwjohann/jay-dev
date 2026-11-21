@@ -1,5 +1,9 @@
 {
-    "spritesheet": "scars",
+    "spritesheet": [
+        "scars",
+        "scars_masks"
+    ],
+    "sprite_lists_differ": false,
     "sprite_list": [
         [
             "ONE",
@@ -53,6 +57,16 @@
             "CATBITETWO",
             "SNAKETWO",
             "FOUR"
+        ],
+        [
+            "LEFTEAR",
+            "RIGHTEAR",
+            "NOTAIL",
+            "NOLEFTEAR",
+            "NORIGHTEAR",
+            "NOEAR",
+            "HALFTAIL",
+            "NOPAW"
         ]
     ]
 }
