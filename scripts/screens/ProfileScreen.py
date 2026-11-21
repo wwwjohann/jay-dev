@@ -56,6 +56,7 @@ from scripts.ui.windows.cruel_locked_action import CruelLockedAction
 from scripts.ui.windows.kill_cat import KillCat
 from scripts.ui.windows.leave_clan import LeaveClanWindow
 from scripts.lifegen_utility import get_cluster
+from scripts.cat.sprites.display_sprites import generate_sprite
 
 
 # ---------------------------------------------------------------------------- #
@@ -1677,6 +1678,7 @@ class ProfileScreen(Screens):
 
     def place_work_buttons(self):
         """
+        LIFEGEN FUNC
         Places work buttons
         Leader ceremony, queen, elder, moonplace, exile return
         """
@@ -1694,7 +1696,8 @@ class ProfileScreen(Screens):
                     {
                         (
                             "leader_ceremony",
-                            "#leader_ceremony_button",
+                            None,
+                            Icon.STAR_SPARKLE
                         ): "screens.profile.leader_ceremony"
                     }
                 )
@@ -1703,7 +1706,7 @@ class ProfileScreen(Screens):
                 work_button_dict.update({("queen", "#queen_activity_button"): None})
             if self.the_cat.status.rank == CatRank.ELDER:
                 work_button_dict.update(
-                    {("story", "#elder_story_button"): "Tell a story"}
+                    {("story", "#elder_story_button", ""): "Tell a story"}
                 )
             if (
                 self.the_cat.status.rank.is_any_apprentice_rank()
@@ -1715,6 +1718,7 @@ class ProfileScreen(Screens):
                         (
                             "half_moon",
                             "#half_moon_button",
+                            None
                         ): "You may visit the Moonplace once during your apprenticeship."
                     }
                 )
@@ -1727,6 +1731,7 @@ class ProfileScreen(Screens):
                         (
                             "half_moon",
                             "#half_moon_button",
+                            None
                         ): "You may attend the half-moon gathering every six moons"
                     }
                 )
@@ -1736,6 +1741,7 @@ class ProfileScreen(Screens):
                     (
                         "exile_return",
                         "#exile_return_button",
+                        None
                     ): "Attempt to return to the Clan"
                 }
             )
@@ -1749,13 +1755,24 @@ class ProfileScreen(Screens):
 
         count = 0
         for IDs, tooltip_text in work_button_dict.items():
-            self.profile_elements[IDs[0]] = UIImageButton(
-                ui_scale(pygame.Rect((positions[count], y_pos), (34, 34))),
-                "",
-                object_id=IDs[1],
-                tool_tip_text=tooltip_text,
-                manager=MANAGER,
-            )
+            if IDs[2]:
+                # if the button has an icon, therefore shouldnt be an imagebutton
+                self.profile_elements[IDs[0]] = UISurfaceImageButton(
+                    ui_scale(pygame.Rect((positions[count], y_pos), (34, 34))),
+                    IDs[2],
+                    get_button_dict(ButtonStyles.ICON, (34, 34)),
+                    object_id="@buttonstyles_icon",
+                    tool_tip_text="screens.profile.leader_ceremony",
+                    manager=MANAGER,
+                )
+            else:
+                self.profile_elements[IDs[0]] = UIImageButton(
+                    ui_scale(pygame.Rect((positions[count], y_pos), (34, 34))),
+                    IDs[2],
+                    object_id=IDs[1],
+                    tool_tip_text=tooltip_text,
+                    manager=MANAGER,
+                )
             # disable
             if IDs[0] in ("half_moon", "queen") and (
                 self.the_cat.not_working() or self.the_cat.status.is_shunned()
@@ -3621,8 +3638,6 @@ class ProfileScreen(Screens):
             elif self.open_sub_tab == "life events":
                 if self.history_text_box:
                     self.history_text_box.kill()
-                self.show_moons.kill()
-                self.no_moons.kill()
         elif self.open_tab == "accessories":
             self.backstory_background.kill()
             for i in self.cat_list_buttons:

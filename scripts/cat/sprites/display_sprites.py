@@ -93,7 +93,7 @@ def generate_sprite(
 
     # generating the sprite
     try:
-        new_sprite = _draw_sprite(cat, cat_sprite, scars_hidden, dead, acc_hidden)
+        new_sprite = _draw_sprite(cat, cat_sprite, scars_hidden, dead, acc_hidden, only_accessory, accessory_to_render)
     except:
         traceback.print_exc()
         logger.exception("Failed to load sprite")
@@ -112,7 +112,8 @@ def generate_sprite(
 
 
 def _draw_sprite(
-    cat, cat_sprite: int, scars_hidden: bool, dead: bool, acc_hidden: bool
+    cat, cat_sprite: int, scars_hidden: bool, dead: bool, acc_hidden: bool,
+    only_accessory: bool = False, accessory_to_render = None
 ):
     # new_sprite = pygame.Surface(
     #        (sprites.size, sprites.size), pygame.HWSURFACE | pygame.SRCALPHA
@@ -332,6 +333,12 @@ def _draw_sprite(
     # draw accessories
     from scripts.cat.pelts import Pelt
 
+    # LG
+    if only_accessory:
+        new_sprite = pygame.Surface(
+                (sprites.size, sprites.size), pygame.HWSURFACE | pygame.SRCALPHA
+            )
+
     if not acc_hidden and cat.pelt.accessory:
         cat_accessories = cat.pelt.accessory
         categories = [
@@ -343,51 +350,55 @@ def _draw_sprite(
         ]
         for category in categories:
             for accessory in cat_accessories:
-                if accessory in getattr(Pelt, category):
-                    if accessory in cat.pelt.plant_accessories:
-                        sprite_name = f"{get_spritesheet(sprites.PLANT_DATA)}{accessory}_{cat_sprite}"
-                        new_sprite.blit(
-                            _recolor_lineart(
-                                sprites.sprites[sprite_name],
-                                lineart_color,
-                                gradient_surface,
-                            ),
-                            (0, 0),
-                        )
-                    elif accessory in cat.pelt.wild_accessories:
-                        sprite_name = f"{get_spritesheet(sprites.WILD_DATA)}{accessory}_{cat_sprite}"
-                        new_sprite.blit(
-                            _recolor_lineart(
-                                sprites.sprites[sprite_name],
-                                lineart_color,
-                                gradient_surface,
-                            ),
-                            (0, 0),
-                        )
-                    elif accessory in cat.pelt.collar_accessories:
-                        sprite_name = f"{get_spritesheet(sprites.COLLAR_DATA)}{accessory}_{cat_sprite}"
-                        new_sprite.blit(
-                            _recolor_lineart(
-                                sprites.sprites[sprite_name],
-                                lineart_color,
-                                gradient_surface,
-                            ),
-                            (0, 0),
-                        )
-                    else:
-                        if game_setting_get("lifegen_sprite_changes"):
-                            # LIFEGEN
-                            for acc_list in Pelt.acc_list_of_lists:
-                                if accessory in acc_list:
-                                    sprite_name = f"{Pelt.acc_data_list[Pelt.acc_list_of_lists.index(acc_list)]['spritesheet']}{accessory}{cat_sprite}"
-                                    new_sprite.blit(
-                                        _recolor_lineart(
-                                            sprites.sprites[sprite_name],
-                                            lineart_color,
-                                            gradient_surface,
-                                        ),
-                                        (0, 0),
-                                    )
+                proceed = True
+                if only_accessory and accessory != accessory_to_render:
+                    proceed = False
+                if proceed:
+                    if accessory in getattr(Pelt, category):
+                        if accessory in cat.pelt.plant_accessories:
+                            sprite_name = f"{get_spritesheet(sprites.PLANT_DATA)}{accessory}_{cat_sprite}"
+                            new_sprite.blit(
+                                _recolor_lineart(
+                                    sprites.sprites[sprite_name],
+                                    lineart_color,
+                                    gradient_surface,
+                                ),
+                                (0, 0),
+                            )
+                        elif accessory in cat.pelt.wild_accessories:
+                            sprite_name = f"{get_spritesheet(sprites.WILD_DATA)}{accessory}_{cat_sprite}"
+                            new_sprite.blit(
+                                _recolor_lineart(
+                                    sprites.sprites[sprite_name],
+                                    lineart_color,
+                                    gradient_surface,
+                                ),
+                                (0, 0),
+                            )
+                        elif accessory in cat.pelt.collar_accessories:
+                            sprite_name = f"{get_spritesheet(sprites.COLLAR_DATA)}{accessory}_{cat_sprite}"
+                            new_sprite.blit(
+                                _recolor_lineart(
+                                    sprites.sprites[sprite_name],
+                                    lineart_color,
+                                    gradient_surface,
+                                ),
+                                (0, 0),
+                            )
+                        else:
+                            if game_setting_get("lifegen_sprite_changes"):
+                                # LIFEGEN
+                                for acc_list in Pelt.acc_list_of_lists:
+                                    if accessory in acc_list:
+                                        sprite_name = f"{Pelt.acc_data_list[Pelt.acc_list_of_lists.index(acc_list)]['spritesheet']}{accessory}_{cat_sprite}"
+                                        new_sprite.blit(
+                                            _recolor_lineart(
+                                                sprites.sprites[sprite_name],
+                                                lineart_color,
+                                                gradient_surface,
+                                            ),
+                                            (0, 0),
+                                        )
 
     # Apply fading fog
     if (
