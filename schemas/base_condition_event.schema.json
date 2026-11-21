@@ -129,6 +129,24 @@
         "-otherclan3",
         "otherclan4",
         "-otherclan4",
+        "otherclan5",
+        "-otherclan5",
+        "otherclan6",
+        "-otherclan6",
+        "otherclan7",
+        "-otherclan7",
+        "otherclan8",
+        "-otherclan8",
+        "otherclan9",
+        "-otherclan9",
+        "otherclan10",
+        "-otherclan10",
+        "otherclan11",
+        "-otherclan11",
+        "otherclan12",
+        "-otherclan12",
+        "otherclan13",
+        "-otherclan13",
         "ostracized_warrior",
         "-ostracized_warrior",
         "disgraced1",
@@ -194,7 +212,39 @@
         "baby_loner_backstories",
         "-baby_loner_backstories",
         "baby_kittypet_backstories",
-        "-baby_kittypet_backstories"
+        "-baby_kittypet_backstories",
+        "oldstarclan1",
+        "oldstarclan2",
+        "oldstarclan3",
+        "oldstarclan_backstories",
+        "dfkit1",
+        "dfkit2",
+        "dark_forest_kits",
+        "newscguide1",
+        "newscguide2",
+        "newscguide3",
+        "newscguide4",
+        "new_sc_guide_backstories",
+        "newdfguide1",
+        "newdfguide2",
+        "newdfguide3",
+        "newdfguide4",
+        "new_df_guide_backstories",
+        "dead1",
+        "dead2",
+        "dead3",
+        "dead4",
+        "dead5",
+        "dead6",
+        "dead7",
+        "dead8",
+        "dead9",
+        "dead10",
+        "dead11",
+        "dead12",
+        "dead_cat_backstories",
+        "starclan_backstories",
+        "df_backstories"
       ],
       "title": "Backstory",
       "type": "string"
@@ -428,7 +478,7 @@
           "$ref": "#/$defs/CatEnum"
         },
         {
-          "pattern": "^n_c:[0-9]+$",
+          "pattern": "^(n_c:|r_c:|o_c)[0-9]+$",
           "type": "string"
         }
       ],
@@ -555,6 +605,14 @@
             "$ref": "#/$defs/Accessory"
           },
           "title": "Accessory",
+          "type": "array"
+        },
+        "min_max_faith": {
+          "description": "LG: Min/max faith",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Min Max Faith",
           "type": "array"
         }
       },
@@ -1137,7 +1195,7 @@
           "type": "string"
         },
         {
-          "pattern": "^-?(n_c|r_c|s_c)[0-9]+$",
+          "pattern": "^-?(n_c|r_c|s_c|o_c|r_c:)[0-9]+$",
           "type": "string"
         }
       ],
@@ -1194,7 +1252,9 @@
         "past_deputy",
         "-past_deputy",
         "multi_cat",
-        "-multi_cat"
+        "-multi_cat",
+        "y_c",
+        "-y_c"
       ],
       "title": "GatherCatEnum",
       "type": "string"
@@ -1413,7 +1473,21 @@
         "bossy",
         "-bossy",
         "noisy",
-        "-noisy"
+        "-noisy",
+        "smug",
+        "-smug",
+        "secretive",
+        "-secretive",
+        "manipulative",
+        "-manipulative",
+        "leader-like",
+        "-leader-like",
+        "passionate",
+        "-passionate",
+        "rebellious",
+        "-rebellious",
+        "honest",
+        "-honest"
       ],
       "title": "KitTrait",
       "type": "string"
@@ -2004,6 +2078,11 @@
         "-leader",
         "elder",
         "-elder",
+        "queen",
+        "queen's apprentice",
+        "-queen",
+        "-queen's apprentice",
+        "any",
         "kittypet",
         "-kittypet",
         "loner",
@@ -2013,8 +2092,7 @@
         "clancat",
         "-clancat",
         "guide",
-        "-guide",
-        "any"
+        "-guide"
       ],
       "title": "Status",
       "type": "string"
@@ -2233,7 +2311,45 @@
         "-gloomy",
         "-sincere",
         "-flamboyant",
-        "-rebellious"
+        "-rebellious",
+        "mellow",
+        "flexible",
+        "stoic",
+        "witty",
+        "methodical",
+        "aloof",
+        "justified",
+        "reserved",
+        "meek",
+        "cowardly",
+        "emotional",
+        "spontaneous",
+        "energetic",
+        "bouncy",
+        "trusting",
+        "disciplined",
+        "patient",
+        "humble",
+        "obsessive",
+        "-mellow",
+        "-flexible",
+        "-stoic",
+        "-witty",
+        "-methodical",
+        "-aloof",
+        "-justified",
+        "-reserved",
+        "-meek",
+        "-cowardly",
+        "-emotional",
+        "-spontaneous",
+        "-energetic",
+        "-bouncy",
+        "-trusting",
+        "-disciplined",
+        "-patient",
+        "-humble",
+        "-obsessive"
       ],
       "title": "Trait",
       "type": "string"

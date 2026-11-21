@@ -33,27 +33,48 @@ def get_patrol_list(
     biome = biome.casefold()
     season = game.clan.current_season.casefold()
 
-    # get specific type
-    if patrol_type == "herb_gathering":
-        # only one that doesn't match its path sadly
-        patrol_type = "med"
+    # LG
+    if patrol_type == "lifegen":
+        possible_patrols.extend(_load_file(f"{path}lifegen/general.json"))
+        try:
+            possible_patrols.extend(
+                _load_file(f"{path}lifegen/{game.clan.your_cat.status.rank}.json")
+            )
+        except:
+            print("Can't load", game.clan.your_cat.status.rank, "LG patrols")
 
-    possible_patrols.extend(_get_all_patrols_of_type(patrol_type, biome, path, season))
+    elif patrol_type == "date":
+        possible_patrols.extend(_load_file(f"{path}lifegen/date.json"))
+    elif patrol_type == "df":
+        possible_patrols.extend(_load_file(f"{path}lifegen/df.json"))
+    else:
+        # get specific type
+        if patrol_type == "herb_gathering":
+            # only one that doesn't match its path sadly
+            patrol_type = "med"
 
-    # OTHER CLAN
-    possible_patrols.extend(_load_file(f"{path}other_clan.json"))
-    if other_clan_rep != "neutral":
-        possible_patrols.extend(_load_file(f"{path}other_clan_{other_clan_rep}.json"))
+        possible_patrols.extend(
+            _get_all_patrols_of_type(patrol_type, biome, path, season)
+        )
 
-    # OUTSIDER
-    if outsider_rep:
-        possible_patrols.extend(_load_file(f"{path}new_cat.json"))
-        if outsider_rep != "neutral":
-            possible_patrols.extend(_load_file(f"{path}new_cat_{outsider_rep}.json"))
+        # OTHER CLAN
+        possible_patrols.extend(_load_file(f"{path}other_clan.json"))
+        if other_clan_rep != "neutral":
+            possible_patrols.extend(
+                _load_file(f"{path}other_clan_{other_clan_rep}.json")
+            )
 
-    # DISASTERS
-    if get_clan_setting("disasters"):
-        possible_patrols.extend(_load_file(f"{path}disaster.json"))
+        # OUTSIDER
+        if outsider_rep:
+            possible_patrols.extend(_load_file(f"{path}new_cat.json"))
+            if outsider_rep != "neutral":
+                possible_patrols.extend(
+                    _load_file(f"{path}new_cat_{outsider_rep}.json")
+                )
+
+        # DISASTERS
+        if get_clan_setting("disasters"):
+            possible_patrols.extend(_load_file(f"{path}disaster.json"))
 
     return possible_patrols
 

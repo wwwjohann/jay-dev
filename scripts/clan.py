@@ -1615,7 +1615,6 @@ class Clan:
 
         switch_set_value(Switch.error_message, "")
 
-
     def convert_group_IDs(self):
         """
         LIFEGEN FUNCTION

@@ -139,6 +139,10 @@
         "temporary_weakness": "temporary weakness",
         "temporary_weakness_alert": "hurt!",
         "stinky": "stinky",
-        "stinky_alert": "stinky!"
+        "stinky_alert": "stinky!",
+        "guilty": "guilty",
+        "guilty_alert": "guilty!",
+        "heartbroken": "heartbroken",
+        "heartbroken_alert": "heartbroken!"
     }
 }

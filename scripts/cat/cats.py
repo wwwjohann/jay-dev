@@ -642,8 +642,8 @@ class Cat:
         self.update_mentor()
 
     def leave_clan(
-            self, new_social_status: CatSocial, new_group_ID: CatGroup = None, cat_age=None
-        ):
+        self, new_social_status: CatSocial, new_group_ID: CatGroup = None, cat_age=None
+    ):
         """Removes cat from the Clan willingly. Makes status changes and removes apprentices."""
         # The CatGroup argument is a LifeGen addition!!!! make sure it stays in merges. -jay
         if not new_social_status:
@@ -669,40 +669,40 @@ class Cat:
             Cat.fetch_cat(x).update_mentor()
 
     def return_home(self):
-            """
-            Handles the outside MC attempting to return to the Clan
-            """
-    
-            event_types = ["misc"]
-    
-            if not int(
-                random() * constants.CONFIG["lifegen"]["shunned_cat"]["return_home_chance"]
-            ):
-                self.thought = "Is glad to be back"
-                event_string = event_text_adjust(
-                    Cat,
-                    text="The exiled m_c appears on the border one day, begging to be let back into the Clan. After taking a vote, c_n has decided to let {PRONOUN/m_c/object} back in.",
-                    main_cat=self,
-                    clan=game.clan,
-                )
-    
-                # remove the exile from their history so it wont display on their profile
-                self.status.add_to_group(CatGroup.PLAYER_CLAN_ID)
-                game.cur_events_list.insert(
-                    0, EventInformation(event_string, event_types, cats_involved=[self.ID])
-                )
-                return True
-    
+        """
+        Handles the outside MC attempting to return to the Clan
+        """
+
+        event_types = ["misc"]
+
+        if not int(
+            random() * constants.CONFIG["lifegen"]["shunned_cat"]["return_home_chance"]
+        ):
+            self.thought = "Is glad to be back"
             event_string = event_text_adjust(
                 Cat,
-                text="The exiled m_c appears on the border one day, begging to be let back into the Clan. c_n has declined to let m_c back in.",
+                text="The exiled m_c appears on the border one day, begging to be let back into the Clan. After taking a vote, c_n has decided to let {PRONOUN/m_c/object} back in.",
                 main_cat=self,
                 clan=game.clan,
             )
+
+            # remove the exile from their history so it wont display on their profile
+            self.status.add_to_group(CatGroup.PLAYER_CLAN_ID)
             game.cur_events_list.insert(
                 0, EventInformation(event_string, event_types, cats_involved=[self.ID])
             )
-    
+            return True
+
+        event_string = event_text_adjust(
+            Cat,
+            text="The exiled m_c appears on the border one day, begging to be let back into the Clan. c_n has declined to let m_c back in.",
+            main_cat=self,
+            clan=game.clan,
+        )
+        game.cur_events_list.insert(
+            0, EventInformation(event_string, event_types, cats_involved=[self.ID])
+        )
+
     def become_lost(self):
         """Makes a Clan cat a lost cat. Makes status changes and removes apprentices."""
 

@@ -473,5 +473,41 @@
         "progression": {},
         "risks": {},
         "treatment_strength": {}
+    },
+    "guilty": {
+        "tags": [],
+        "severity": "minor",
+        "duration": 4,
+        "mortality": {},
+        "infectiousness": 0.0,
+        "immune_system_effect": 0.0,
+        "side_effect": {},
+        "progression": {},
+        "risks": {},
+        "treatment_strength": {
+            "1": [
+                "poppy"
+            ],
+            "2": [],
+            "3": []
+        }
+    },
+    "heartbroken": {
+        "tags": [],
+        "severity": "minor",
+        "duration": 4,
+        "mortality": {},
+        "infectiousness": 0.0,
+        "immune_system_effect": 0.0,
+        "side_effect": {},
+        "progression": {},
+        "risks": {},
+        "treatment_strength": {
+            "1": [
+                "poppy"
+            ],
+            "2": [],
+            "3": []
+        }
     }
 }

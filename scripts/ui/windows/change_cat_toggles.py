@@ -20,7 +20,7 @@ class CatToggleWindow(GameWindow):
         "prevent_kits",
         "prevent_retirement",
         "prevent_romance",
-        "faith_lock"
+        "faith_lock",
     ]
 
     def __init__(self, cat):
@@ -119,14 +119,14 @@ class CatToggleWindow(GameWindow):
             self.checkboxes["prevent_fading"].disable()
 
         self.checkboxes["faith_lock"] = UICheckbox(
-                (22, 0),
-                container=self,
-                anchors={
-                    "top_target": self.checkboxes["prevent_romance"],
-                },
-                tool_tip_text=f"windows.faith_lock_tooltip",
-                check=self.the_cat.no_mates,
-            )
+            (22, 0),
+            container=self,
+            anchors={
+                "top_target": self.checkboxes["prevent_romance"],
+            },
+            tool_tip_text=f"windows.faith_lock_tooltip",
+            check=self.the_cat.no_mates,
+        )
 
     def process_event(self, event):
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:

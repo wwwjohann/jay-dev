@@ -32,7 +32,7 @@ class PatrolEvent:
     antag_fail_outcomes: list[dict | TextPoolEvent] = field(default_factory=list)
 
     # LG
-    lifegen_cat_constraints: dict = None,
+    lifegen_cat_constraints: dict = (None,)
     lifegen_relationship_constraints: list = []
     chosen_lifegen_cats: list = []
 

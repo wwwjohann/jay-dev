@@ -1655,7 +1655,7 @@ class ProfileScreen(Screens):
                     f"conditions.temporary_conditions.{condition.name}_alert"
                 )
             if new_alert not in alerts:
-                    alerts.append(new_alert)
+                alerts.append(new_alert)
             if alerts:
                 output += "\n".join(alerts)
 
