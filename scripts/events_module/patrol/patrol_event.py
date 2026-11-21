@@ -32,9 +32,9 @@ class PatrolEvent:
     antag_fail_outcomes: list[dict | TextPoolEvent] = field(default_factory=list)
 
     # LG
-    lifegen_cat_constraints: dict = (None,)
-    lifegen_relationship_constraints: list = []
-    chosen_lifegen_cats: list = []
+    lifegen_cat_constraints: dict = field(default_factory=dict)
+    lifegen_relationship_constraints: list = field(default_factory=list)
+    chosen_lifegen_cats: list = field(default_factory=list)
 
     types: list[Literal["hunting", "herb_gathering", "border", "training"]] = "border"
     frequency: int = 4

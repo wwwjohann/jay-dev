@@ -3,7 +3,6 @@ import pygame_gui
 
 from scripts.game_structure import game
 from scripts.ui.elements.surface_image_button import UISurfaceImageButton
-from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
 from scripts.ui.generate_button import get_button_dict, ButtonStyles
 from scripts.ui.windows.window_base_class import GameWindow
 from scripts.game_structure.game.switches import (
@@ -25,10 +24,9 @@ class NameKitsWindow(GameWindow):
 
         self.clan_name = str(game.clan.name + "Clan")
         self.last_screen = last_screen
-        self.pick_path_message = UITextBoxTweaked(
+        self.pick_path_message = pygame_gui.elements.UITextBox(
             "<b>You have kits!</b>\nWhat will you name them?",
             ui_scale(pygame.Rect((20, 20), (250, -1))),
-            line_spacing=1,
             object_id="#text_box_30_horizcenter",
             container=self,
         )

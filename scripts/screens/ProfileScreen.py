@@ -55,6 +55,7 @@ from scripts.ui.windows.change_cat_toggles import CatToggleWindow
 from scripts.ui.windows.cruel_locked_action import CruelLockedAction
 from scripts.ui.windows.kill_cat import KillCat
 from scripts.ui.windows.leave_clan import LeaveClanWindow
+from scripts.lifegen_utility import get_cluster
 
 
 # ---------------------------------------------------------------------------- #
@@ -975,7 +976,7 @@ class ProfileScreen(Screens):
         self.profile_elements["cat_image"] = pygame_gui.elements.UIImage(
             ui_scale(pygame.Rect((100, 200), (150, 150))),
             pygame.transform.scale(
-                generate_sprite(self.the_cat), ui_scale_dimensions((150, 150))
+                self.the_cat.sprite, ui_scale_dimensions((150, 150))
             ),
             manager=MANAGER,
         )
@@ -2779,7 +2780,7 @@ class ProfileScreen(Screens):
             ).convert_alpha(),
         )
         self.faith_bar.disable()
-        self.faith_text = UITextBoxTweaked(
+        self.faith_text = pygame_gui.elements.UITextBox(
             self.get_faith_text(cat_faith),
             ui_scale(pygame.Rect((175, 535), (425, 75))),
             object_id="#text_box_26_horizleft_pad_10_14",

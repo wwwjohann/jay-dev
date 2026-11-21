@@ -102,8 +102,10 @@ def _validate_cat(abbrev, cat_block, possible_cats, your_cat, the_cat):
         if not __filter_faith(cat_block[abbrev], cat):
             continue
 
-        if not __filter_conditions(cat_block[abbrev], cat):
-            continue
+        # LG TODO: this filter causes a crash due to condition structure changes
+        # uncomment and fix that
+        # if not __filter_conditions(cat_block[abbrev], cat):
+        #     continue
 
         if "focus_cat" in cat_block[abbrev]:
             if cat_block[abbrev]["focus_cat"] and cat.ID != game.clan.focus_cat:
@@ -429,9 +431,8 @@ def __filter_conditions(abbrev_block, cat):
         if isinstance(tag, list):
             for condition in tag:
                 if (
-                    condition not in cat.illnesses
-                    and condition not in cat.injuries
-                    and condition not in cat.permanent_condition
+                    condition not in cat.temporary_conditions
+                    and condition not in cat.permanent_conditions
                 ):
                     return False
         elif isinstance(tag, str):
@@ -452,9 +453,8 @@ def __filter_conditions(abbrev_block, cat):
 
                 # exclusionary
                 if condition == "not" and (
-                    born_with in cat.illnesses
-                    or born_with in cat.injuries
-                    or born_with in cat.permanent_condition
+                    born_with in cat.temporary_conditions
+                    or born_with in cat.permanent_conditions
                 ):
                     return False
 
@@ -473,48 +473,46 @@ def __filter_conditions(abbrev_block, cat):
                         return False
 
                 # now blind/deaf
-                if exclusive == "true" and condition not in cat.permanent_condition:
+                if exclusive == "true" and condition not in cat.permanent_conditions:
                     return False
 
                 if born_with == "true":
                     if not (
-                        condition in cat.permanent_condition
-                        and cat.permanent_condition[condition]["born_with"] is True
+                        condition in cat.permanent_conditions
+                        and cat.permanent_conditions[condition]["born_with"] is True
                     ):
                         return False
                 elif born_with == "false":
                     if not (
-                        condition in cat.permanent_condition
-                        and cat.permanent_condition[condition]["born_with"] is False
+                        condition in cat.permanent_conditions
+                        and cat.permanent_conditions[condition]["born_with"] is False
                     ):
                         return False
             else:
                 if tag == "hearing":
-                    if "deaf" in cat.permanent_condition:
+                    if "deaf" in cat.permanent_conditions:
                         deaf_tagged = False
                         return False
                 elif tag in exclusive_conditions:
                     if not (
-                        tag in cat.permanent_condition
-                        or tag in cat.injuries
-                        or tag in cat.illnesses
+                        tag in cat.permanent_conditions
+                        or tag in cat.temporary_conditions
                     ):
                         return False
                 else:
                     reg_tagged = True
                     if (
-                        tag in cat.permanent_condition
-                        or tag in cat.injuries
-                        or tag in cat.illnesses
+                        tag in cat.permanent_conditions
+                        or tag in cat.temporary_conditions
                     ):
                         condition_true = True
                         break
 
-    if "blind" in cat.permanent_condition and not blind_tagged:
+    if "blind" in cat.permanent_conditions and not blind_tagged:
         return False
     if (
-        "deaf" in cat.permanent_condition
-        and cat.permanent_condition["deaf"]["born_with"] is True
+        "deaf" in cat.permanent_conditions
+        and cat.permanent_conditions["deaf"]["born_with"] is True
     ) and not deaf_tagged:
         return False
 
@@ -673,30 +671,30 @@ def __filter_relationships(
                                 elif rel_tag == "half-siblings":
                                     rel_valid = to_cat.is_half_sibling(from_cat)
                                 elif rel_tag == "dead/grieving":
-                                    if "grief stricken" not in to_cat.illnesses:
+                                    if "grief stricken" not in to_cat.temporary_conditions:
                                         rel_valid = False
                                     elif (
                                         "grief cat"
-                                        not in to_cat.illnesses["grief stricken"]
+                                        not in to_cat.temporary_conditions["grief stricken"]
                                     ):
                                         rel_valid = False
                                     elif (
-                                        to_cat.illnesses["grief stricken"]["grief cat"]
+                                        to_cat.temporary_conditions["grief stricken"]["grief cat"]
                                         != from_cat.ID
                                     ):
                                         rel_valid = False
                                     else:
                                         rel_valid = True
                                 elif rel_tag == "grieving/dead":
-                                    if "grief stricken" not in from_cat.illnesses:
+                                    if "grief stricken" not in from_cat.temporary_conditions:
                                         rel_valid = False
                                     elif (
                                         "grief cat"
-                                        not in from_cat.illnesses["grief stricken"]
+                                        not in from_cat.temporary_conditions["grief stricken"]
                                     ):
                                         rel_valid = False
                                     elif (
-                                        from_cat.illnesses["grief stricken"][
+                                        from_cat.temporary_conditions["grief stricken"][
                                             "grief cat"
                                         ]
                                         != to_cat.ID

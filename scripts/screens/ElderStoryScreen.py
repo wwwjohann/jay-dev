@@ -12,7 +12,6 @@ from scripts.game_structure import game
 from ..ui.elements.image_button import UIImageButton
 from ..ui.elements.surface_image_button import UISurfaceImageButton
 from ..ui.elements.sprite_button import UISpriteButton
-from ..ui.elements.text_box_tweaked import UITextBoxTweaked
 from ..ui.elements.modified_scrolling_container import UIModifiedScrollingContainer
 
 from scripts.screens.enums import GameScreen
@@ -457,7 +456,7 @@ class ElderStoryScreen(Screens):
                 container=self.story_container,
                 anchors={"centerx": "centerx"},
             )
-            self.results = UITextBoxTweaked(
+            self.results = pygame_gui.elements.UITextBox(
                 "",
                 ui_scale(pygame.Rect((0, 0), (390, -1))),
                 object_id=get_text_box_theme("#text_box_26_horizcenter"),
@@ -868,7 +867,7 @@ class ElderStoryScreen(Screens):
             else:
                 faith_text = "???"
 
-            self.selected_cat_elements["faith_change_" + str(index)] = UITextBoxTweaked(
+            self.selected_cat_elements["faith_change_" + str(index)] = pygame_gui.elements.UITextBox(
                 faith_text,
                 ui_scale(pygame.Rect((0, 130), (75, 25))),
                 object_id=get_text_box_theme("#text_box_22_horizcenter"),

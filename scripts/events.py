@@ -1569,9 +1569,9 @@ def generate_birth_event():
     handle_birth_event(birth_type, parent1, parent2, adoptive_parents, siblings)
 
     if parent1 and not parent1.dead and parent1.gender == "female":
-        parent1.get_injured("recovering from birth")
+        gain_temporary_condition(parent1, "recovering from birth")
     elif parent2 and not parent2.dead and parent2.gender == "female":
-        parent2.get_injured("recovering from birth")
+        gain_temporary_condition(parent2, "recovering from birth")
     adoptive_parents_cats = []
 
     for c in adoptive_parents:
@@ -3437,7 +3437,8 @@ def handle_disaster_impacts(current_disaster):
                     )
             if random.randint(1, 10) != 1:
                 if "injuries" in current_disaster["collateral_damage"]:
-                    cat.get_injured(
+                    gain_temporary_condition(
+                        cat,
                         random.choice(current_disaster["collateral_damage"]["injuries"])
                     )
             else:

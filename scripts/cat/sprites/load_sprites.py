@@ -440,7 +440,7 @@ class Sprites:
                             palettes=style_type[style],
                         )
 
-            # these have multiple sprite sheets, so are handled differently from the others
+           # these have multiple sprite sheets, so are handled differently from the others
             elif data in multi_sheet_data:
                 if isinstance(data.get("sprite_list"), dict):
                     for spritesheet in data["spritesheet"]:

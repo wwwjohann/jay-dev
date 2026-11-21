@@ -4,7 +4,6 @@ from random import choice
 
 from scripts.game_structure import game, constants
 from scripts.ui.elements.surface_image_button import UISurfaceImageButton
-from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
 from scripts.ui.elements.image_button import UIImageButton
 from scripts.ui.generate_button import get_button_dict, ButtonStyles
 from scripts.ui.windows.window_base_class import GameWindow
@@ -16,7 +15,6 @@ from scripts.game_structure.game.switches import (
 from scripts.ui.icon import Icon
 from scripts.ui.scale import ui_scale
 from scripts.screens.enums import GameScreen
-from scripts.event_class import Single_Event
 from scripts.game_structure.localization import load_lang_resource
 
 
@@ -29,10 +27,9 @@ class DeathScreen(GameWindow):
 
         self.clan_name = str(game.clan.name + "Clan")
         self.last_screen = last_screen
-        self.pick_path_message = UITextBoxTweaked(
+        self.pick_path_message = pygame_gui.elements.UITextBox(
             f"<b>You are dead.</b>\nWhat will you do now?",
             ui_scale(pygame.Rect((20, 10), (435, -1))),
-            line_spacing=1,
             object_id="#text_box_30_horizcenter",
             container=self,
         )
@@ -134,7 +131,7 @@ class DeathScreen(GameWindow):
 
                 revival_json = load_lang_resource("events/lifegen_events/revival.json")
 
-                game.cur_events_list.append(Single_Event(choice(revival_json), "alert"))
+                game.cur_events_list.append(EventInformation(choice(revival_json), "alert"))
                 self.begin_anew_button.kill()
                 self.pick_path_message.kill()
                 self.switch_cats_button.kill()

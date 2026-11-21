@@ -97,7 +97,7 @@ class FreshkillPile:
         """
         # the pile could be handled as a list but this makes it more readable
         if pile:
-            self.pile = pile
+            self.pile = pile[self.PLAYER_CLAN_KEY]
             total = 0
             for k, v in pile.items():
                 total += v

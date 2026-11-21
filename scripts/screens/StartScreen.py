@@ -103,8 +103,8 @@ class StartScreen(Screens):
                 self.closebtn.kill()
                 self.open_data_directory_button.kill()
                 self.error_open = False
-            elif element == self.update_button:
-                UpdateAvailableWindow()
+            # elif element == self.update_button:
+            #     UpdateAvailableWindow()
             elif element == self.elements["quit"]:
                 quit_game(savesettings=False, clearevents=False)
             elif element == self.elements.get("event_edit"):
@@ -124,7 +124,7 @@ class StartScreen(Screens):
             ele.kill()
         self.error_label.kill()
         self.warning_label.kill()
-        self.update_button.kill()
+        # self.update_button.kill()
         self.closebtn.kill()
         self.warning_label_background.kill()
         for btn in self.social_buttons:
@@ -369,15 +369,15 @@ class StartScreen(Screens):
         self.open_data_directory_button.hide()
         self.closebtn.hide()
 
-        self.update_button = UISurfaceImageButton(
-            ui_scale(pygame.Rect((-190, 25), (185, 30))),
-            "buttons.update_available",
-            get_button_dict(ButtonStyles.MAINMENU, (185, 30)),
-            object_id="@buttonstyles_mainmenu",
-            anchors={"right": "right", "right_target": self.elements["bug_report"]},
-            manager=MANAGER,
-            visible=False,
-        )
+        # self.update_button = UISurfaceImageButton(
+        #     ui_scale(pygame.Rect((-190, 25), (185, 30))),
+        #     "buttons.update_available",
+        #     get_button_dict(ButtonStyles.MAINMENU, (185, 30)),
+        #     object_id="@buttonstyles_mainmenu",
+        #     anchors={"right": "right", "right_target": self.elements["bug_report"]},
+        #     manager=MANAGER,
+        #     visible=False,
+        # )
 
         try:
             global has_checked_for_update

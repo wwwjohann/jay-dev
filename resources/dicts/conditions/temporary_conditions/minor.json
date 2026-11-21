@@ -474,7 +474,7 @@
         "risks": {},
         "treatment_strength": {}
     },
-    "guilty": {
+    "guilt": {
         "tags": [],
         "severity": "minor",
         "duration": 4,

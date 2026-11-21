@@ -63,6 +63,7 @@ from scripts.housekeeping.datadir import get_save_dir
 
 from scripts.lifegen_utility import get_cluster
 from scripts.events_module.event_information import EventInformation
+from scripts.cat.conditions.gain_conditions import gain_temporary_condition
 
 
 if TYPE_CHECKING:
@@ -2005,9 +2006,9 @@ class Cat:
                     self_relationship.romance -= randint(10, 30)
                     self_relationship.like -= randint(15, 45)
                 if randint(1, 5) == 1:
-                    self.get_ill("heartbroken")
+                    gain_temporary_condition(self, "heartbroken")
                 if randint(1, 5) == 1 and not other_cat.dead:
-                    other_cat.get_ill("heartbroken")
+                    gain_temporary_condition(other_cat, "heartbroken")
             if not other_cat.dead:
                 if self.ID not in other_cat.relationships:
                     create_one_relationship(other_cat, self)
@@ -3056,6 +3057,15 @@ class Cat:
                 and cat.status.group == game.clan.your_cat.status.group
             )
         ]
+
+    # LIFEGEN
+    # CG removed these, but i want them back for dialogue filtering
+    # LG TODO: add logic back lol
+    def is_injured(self):
+        return False
+
+    def is_ill(self):
+        return False
 
 
 # ---------------------------------------------------------------------------- #

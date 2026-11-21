@@ -56,7 +56,7 @@ class PatrolSchemaItem(BaseModel):
     # LG
     random_cats: Union[Dict[str, Dict], MISSING] = Field(
         MISSING,
-        description="LIFEGNE: Randomly mentioned cats.",
+        description="LIFEGEN: Randomly mentioned cats.",
     )
     relationships: Union[List, MISSING] = Field(
         MISSING,
