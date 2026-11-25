@@ -1775,7 +1775,7 @@ class ProfileScreen(Screens):
                 )
             # disable
             if IDs[0] in ("half_moon", "queen") and (
-                self.the_cat.not_working() or self.the_cat.status.is_shunned()
+                not self.the_cat.can_work() or self.the_cat.status.is_shunned()
             ):
                 self.profile_elements[IDs[0]].disable()
 

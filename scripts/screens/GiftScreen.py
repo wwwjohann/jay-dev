@@ -920,7 +920,7 @@ class GiftScreen(Screens):
         # self.cat_sprite = str(cat.pelt.cat_sprites[cat.age])
 
         # setting the cat_sprite (bc this makes things much easier)
-        # if cat.not_working() and age != 'newborn' and constants.CONFIG['cat_sprites']['sick_sprites']:
+        # if not cat.can_work() and age != 'newborn' and constants.CONFIG['cat_sprites']['sick_sprites']:
         #     if age in ['kitten', 'adolescent']:
         #         self.cat_sprite = str(19)
         #     else:
