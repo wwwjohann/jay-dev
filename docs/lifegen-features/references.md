@@ -58,4 +58,4 @@ LifeGen adds additional skills, the most recent addition being the Gardener skil
 | `TIME`  |  oddly orderly | always busy  |  coordinated | efficiency aficionado  |
 | `TRACKER` | tracker instincts  |  proficient tracker |  great tracker | masterful tracker  |
 | `TREASURE`  | looks for trinkets  |   idem stasher| trinket stower  |  treasure keeper |
-| `TUNNELER`  |  enjoys digging | good tunneler  | great tunneler  |  fantastic tunneler |
+| `TUNNELER`  |  digging | good tunneler  | great tunneler  |  fantastic tunneler |

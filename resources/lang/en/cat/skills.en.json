@@ -204,7 +204,7 @@
         "GUARDIAN,2": "great guard",
         "GUARDIAN,3": "guardian",
         
-        "enjoys digging": "enjoys digging",
+        "tunneling": "digging",
         "TUNNELER,0": "tunneling",
         "TUNNELER,0.5": "tunneling",
         "TUNNELER,1": "good tunneler",
