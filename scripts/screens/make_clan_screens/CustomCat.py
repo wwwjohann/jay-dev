@@ -59,6 +59,17 @@ class CustomCatScreen(MakeClanScreenBase):
 
         self.search_text = ""
 
+        self.POSSIBLE_SKILLS = list(SkillPath)
+        self.POSSIBLE_SKILLS.remove(SkillPath.TWOLEGCARE)
+        self.POSSIBLE_SKILLS.remove(SkillPath.CHARMER)
+        self.POSSIBLE_SKILLS.remove(SkillPath.SHOWCAT)
+        self.POSSIBLE_SKILLS.remove(SkillPath.WANDERER)
+        self.POSSIBLE_SKILLS.remove(SkillPath.SCAVENGER)
+        self.POSSIBLE_SKILLS.remove(SkillPath.SURVIVOR)
+        self.POSSIBLE_SKILLS.remove(SkillPath.BRAWLER)
+        self.POSSIBLE_SKILLS.remove(SkillPath.INTIMIDATOR)
+        self.POSSIBLE_SKILLS.remove(SkillPath.AMBUSHER)
+
         # BUTTONS
 
         # ALL buttons to be dynamically generated on every page
@@ -120,7 +131,7 @@ class CustomCatScreen(MakeClanScreenBase):
                 "accessory": [None] + Pelt.all_lifegen_accessories
             },
             4: {
-                "skill": ["Random"] + list(SkillPath),
+                "skill": ["Random"] + self.POSSIBLE_SKILLS,
                 "trait": TRAITS,
                 "gap3": None,
                 "condition": ["None"] + [
@@ -588,7 +599,18 @@ class CustomCatScreen(MakeClanScreenBase):
         elif self.current_category == "trait":
             string = f"You will be <b>{value.lower()}</b>."
         elif self.current_category == "skill":
-            string = f"You will have an interest in <b>{value.lower()}</b>."
+            if value in ("clever", "intimidating", "surviving"):
+                string = f"You will be very <b>{value}</b>."
+            elif value == "dark forest":
+                string = "You will have an interest in the <b>Dark Forest</b>."
+            elif value == "starclan":
+                string = "You will have an interest in <b>StarClan</b>."
+            elif value == "omen":
+                string = "You will have an interest in <b>omens</b>."
+            elif value == "grace":
+                string = "You will be very <b>graceful</b>."
+            else:
+                string = f"You will have an interest in <b>{value}</b>."
         elif self.current_category == "condition":
             condition_string_dict = {
                 "None": "no conditions",
@@ -1041,7 +1063,7 @@ class CustomCatScreen(MakeClanScreenBase):
                 self.custom_cat.pelt.accessory = tuple(value for value in [value])
         elif category == "skill":
             if value == "Random":
-                self.custom_cat.skills.primary = Skill(random.choice(list(SkillPath)), points=0)
+                self.custom_cat.skills.primary = Skill(random.choice(self.POSSIBLE_SKILLS), points=0)
             else:
                 self.custom_cat.skills.primary = Skill(value, points=0)
         elif category == "trait":
