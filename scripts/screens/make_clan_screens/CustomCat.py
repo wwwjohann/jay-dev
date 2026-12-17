@@ -599,7 +599,7 @@ class CustomCatScreen(MakeClanScreenBase):
         elif self.current_category == "trait":
             string = f"You will be <b>{value.lower()}</b>."
         elif self.current_category == "skill":
-            if value in ("clever", "intimidating", "surviving"):
+            if value in ("clever", "intimidating", "surviving", "efficient"):
                 string = f"You will be very <b>{value}</b>."
             elif value == "dark forest":
                 string = "You will have an interest in the <b>Dark Forest</b>."
