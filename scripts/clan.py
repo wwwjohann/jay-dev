@@ -386,20 +386,6 @@ class Clan:
                 Cat.all_cats[i].example = True
                 self.remove_cat(Cat.all_cats[i].ID)
 
-        # give actions and relationships to cats
-        for cat_id in Cat.all_cats:
-            the_cat = Cat.all_cats.get(cat_id)
-            init_all_relationships(the_cat)
-            if the_cat != self.instructor:
-                the_cat.backstory = "clan_founder"
-            if the_cat.status.rank == CatRank.APPRENTICE:
-                the_cat.rank_change(CatRank.APPRENTICE, new_thought=False)
-            if get_config("clan_creation.reset_all_starting_skills"):
-                if the_cat.skills.primary:
-                    the_cat.skills.primary.points = 0
-                if the_cat.skills.secondary:
-                    the_cat.skills.secondary.points = 0
-
         # find non-selected cats from the 12 generated starters
         for c in switch_get_value(Switch.possible_cats):
             if c.ID not in Cat.all_cats:
@@ -488,16 +474,16 @@ class Clan:
         # LIFEGEN: this is moved down to after we generate outsiders and dead cats
         for cat_id in Cat.all_cats:
             the_cat = Cat.all_cats.get(cat_id)
-            the_cat.init_all_relationships()
+            init_all_relationships(the_cat)
             if self.clan_age == "new" and the_cat not in (self.instructor, self.demon):
-                if the_cat.backstory == "clanborn" and the_cat.status.rank not in (
-                    CatRank.KITTEN,
-                    CatRank.NEWBORN,
-                ):
-                    the_cat.backstory = "clan_founder"
+                the_cat.backstory = "clan_founder"
             if the_cat.status.rank == CatRank.APPRENTICE:
-                the_cat.rank_change(CatRank.APPRENTICE)
-            the_cat.get_new_thought()
+                the_cat.rank_change(CatRank.APPRENTICE, new_thought=False)
+            if get_config("clan_creation.reset_all_starting_skills"):
+                if the_cat.skills.primary:
+                    the_cat.skills.primary.points = 0
+                if the_cat.skills.secondary:
+                    the_cat.skills.secondary.points = 0
 
         # # create leader's ceremony
         # self.leader.generate_lead_ceremony()
